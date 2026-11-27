@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
+import { scopedCoverageThresholds } from './src/test/coverageGate'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -38,12 +39,25 @@ export default defineConfig({
         'src/app/routes.tsx',
         'src/types/**',
       ],
-      // Phase 1 gate (T1.8): every Phase 1 file must clear its threshold on the
-      // global run. Thresholds are added as each task's tests land — never
-      // removed or lowered (DECISIONS D-37).
-      thresholds: {
-        'src/domain/legacy.ts': { statements: 90, branches: 60, functions: 90, lines: 90 },
-      },
+      // Phase 1 gate (DECISIONS D-37): every Phase 1 file must clear its
+      // threshold, but per-task verify commands run a single test file, which
+      // also reports everything its imports touch at partial coverage. The
+      // gate is therefore scoped to the test files named on the command line;
+      // a full run (T1.8) enforces every entry. Entries are added as each
+      // task's tests land and are never lowered or removed.
+      thresholds: scopedCoverageThresholds(
+        [
+          {
+            file: 'src/domain/legacy.ts',
+            thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+          },
+          {
+            file: 'src/domain/schemas.ts',
+            thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+          },
+        ],
+        process.argv,
+      ),
     },
   },
 })
