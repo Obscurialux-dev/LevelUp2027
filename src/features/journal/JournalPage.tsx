@@ -47,7 +47,7 @@ export function JournalPage() {
     setMood(draft?.mood ?? entry?.mood ?? '🔥')
     setNote(draft?.note ?? entry?.note ?? '')
     setDeleteArmed(false)
-  }, [dateKey, entry?.updatedAt, draft?.note, draft?.mood])
+  }, [dateKey, entry?.mood, entry?.note, draft?.note, draft?.mood])
 
   const editNote = (value: string) => {
     setNote(value)
