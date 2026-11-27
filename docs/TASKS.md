@@ -3,101 +3,79 @@
 Rules: work top to bottom. A task is done only when its Verify command passes and the work is committed.
 Branches: Phase 1 -> `phase-1-domain-data`, Phase 2 -> `phase-2-feature-port`, Phase 3 -> `phase-3-pwa-deploy`.
 Before starting a phase, make sure the previous phase branch is merged or branch from it (check `git branch`).
-Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
 
-## PHASE 1 — close the gaps (branch phase-1-domain-data)
+## Test policy (strict)
 
-- [x] T1.1 Tests: `src/domain/legacy.ts`. Create `legacy.test.ts`. Cover: full realistic MVP payload; bare-string logs -> {status,count=target};
-      flags -> kind with precedence marathon_run > strength_a > strength_b; no flags -> custom; missing/invalid fields; unknown extra fields;
-      null/undefined/number/array/{}/garbage string/truncated JSON; defaults for theme/sound/nickname/marathonStartDate; unknown gateStatuses.
-      Must never throw.
-      Verify: `pnpm vitest run src/domain/legacy.test.ts --coverage`
-- [x] T1.2 Tests: `src/domain/schemas.ts`. Create `schemas.test.ts`. Each schema (habit, habitLog, journalEntry, profileSettings, gateResult, backupFile, legacyState): >=1 valid case + several invalid (bad uuid, target 0, days outside 0..6, bad date format, bad enum, negative count).
-      Verify: `pnpm vitest run src/domain/schemas.test.ts --coverage`
-- [x] T1.3 Tests: `src/domain/marathon.ts`. Create `marathon.test.ts`. Default start 2026-11-30: week 1 = 30 Nov–6 Des, week 24 ends 16 Mei 2027;
-      custom start shifts all ranges; each range = 7 days; year-boundary week (week 5 = 28 Des–3 Jan); current-week detection before/during/after plan;
-      run days (<=8 -> [2,4,0], >8 -> [2,4,6,0]); Strength A Wed 17:30, B Fri 17:30; 24 weeks, 4 phases, 3 gates (8/16/21).
-      Verify: `pnpm vitest run src/domain/marathon.test.ts --coverage`
-- [x] T1.4 Tests: `src/domain/stats.ts`. Create `stats.test.ts`. Heatmap (13 Monday-first columns, future days empty, today unlogged = in progress not a miss,
-      before createdOn, archived habits, no habits); completion rate (30-day window, today excluded until complete, skipped handling, zero scheduled);
-      per-habit stats; weekly bars.
-      Verify: `pnpm vitest run src/domain/stats.test.ts --coverage`
-- [x] T1.5 Tests: `src/data/repositories.ts`. Create `repositories.test.ts` (fake-indexeddb, fresh DB per test). CRUD + archive/unarchive + soft-delete/restore
-      for habits/logs/journals/gates; updatedAt bumps on every write; uuid ids; upsert same (habit,date) log doesn't duplicate; list excludes deleted;
-      settings defaults.
-      Verify: `pnpm vitest run src/data/repositories.test.ts`
-- [ ] T1.6 Tests: backup/import/export (wherever exportAll/importBackup/importLegacyMvp live). Create `backup.test.ts`.
-      exportAll validates against backupFileSchema; replace vs merge; round-trip export->wipe->import gives identical derived XP and streaks;
-      invalid record => full rollback (DB unchanged); importLegacyMvp with realistic payload returns report (counts/skipped/warnings) and writes `kind`;
-      garbage input => failed report, no throw, no partial writes.
-      Verify: `pnpm vitest run src/data --coverage`
-- [ ] T1.7 Tests: `src/data/db.ts` schema (tables exist incl. empty `outbox`). Create `db.test.ts`. Hooks (`hooks.ts`): light renderHook tests, or exclude from
-      the threshold with a justification in docs/DECISIONS.md.
-      Verify: `pnpm vitest run src/data`
-- [ ] T1.8 Coverage gate. Run `pnpm test -- --coverage`. Any file in src/domain or src/lib/date.ts under 90% (stmts/branches/funcs/lines): add tests.
-      Never lower thresholds or add excludes to hide gaps. Confirm AGENTS.md cases are tested (archived logs count, perfect day needs >=1 scheduled habit,
-      skipped neutral, today unlogged, created mid-week, stops at createdOn, XP 99/100/199/200, ranks at 1/2/4/6/10).
-      Tick Phase 1 in docs/ROADMAP.md. Fix the "Phase 2 first steps" text to the real Phase 2.
-      Verify: global verify + `pnpm test -- --coverage` passes thresholds
-- [ ] T1.9 Merge prep. Make sure the working tree is clean. STOP and tell the human: "Phase 1 ready to merge". Do not start Phase 2 until the human says the branch is merged
-      or tells you to continue from it.
+- Existing tests (legacy, schemas, marathon, stats, repositories, date, streak, xp, logs, scheduling) stay as they are. Do not delete or expand them.
+- Only TWO new tests are allowed in the whole queue: T1.6 (backup round-trip) and T3.4 (one offline e2e). Nothing else.
+- NO component/UI tests, NO coverage thresholds or coverage gates, NO new test files in other tasks.
+- UI tasks are verified by typecheck + lint + build. The human checks the UI in the browser at the end of each phase.
 
-## PHASE 2 — feature port (branch phase-2-feature-port). Reference: legacy/mvp.html for copy, layout and behavior.
+## Efficiency rules
 
-- [ ] T2.1 Foundations. Add deps: vaul, react-hook-form, @hookform/resolvers, lucide-react (only if missing). Create `src/locales/id.ts` (all UI strings, grouped by feature)
-      and `src/components/ui/`: Button, Sheet (vaul, focus trap, Esc), Toast (+ provider/hook), ProgressRing (SVG), EmptyState. Component tests for Sheet and Toast.
-      Verify: global verify
-- [ ] T2.2 `src/lib/audio.ts` (WebAudio; lazy init on first user gesture; `complete` and `levelup` sounds; respects sound setting) and `src/lib/haptics.ts`
-      (feature-detected). No Tone.js. Unit tests with mocked AudioContext.
-      Verify: `pnpm vitest run src/lib`
-- [ ] T2.3 Gamification header: avatar, rank title, XP bar "x / 100 XP", quote, level-up toast when level increases. Reads XP/level from the domain functions + live data.
-      Replace the static header from Phase 0. Test: renders ranks for sample XP; level-up fires once.
-      Verify: global verify
-- [ ] T2.4 Weekly calendar strip (Mon–Sun) + selectedDate store (Zustand) + "Kembali ke hari ini" bar for past dates. Day shows completion indicator. Tests.
-      Verify: global verify
-- [ ] T2.5 Today: progress card (ring, "x dari y Selesai", subtitle, best streak chip). Handles 0 habits. Reads scheduled habits for the selected date. Tests.
-      Verify: global verify
-- [ ] T2.6 Today: habit list grouped Pagi/Siang/Malam; habit card with icon/color/name/reminder time/streak/count-target; primary tap cycles/increments exactly like
-      `handleCardPrimaryTap`; overflow menu with done/skipped/missed/reset status + edit/delete entry points; plays sound/haptic; level-up check after each change.
-      Component tests for the check-in cycle.
-      Verify: global verify
-- [ ] T2.7 Habit create/edit/delete sheet (react-hook-form + zod): templates quick-add, name, time of day, reminder time, color, icon, frequency everyday/custom day chips,
-      target + unit; edit keeps id/history; delete is two-step confirm (soft-delete; offer archive too). FAB opens the sheet. Tests incl. validation.
-      Verify: global verify
-- [ ] T2.8 Empty state ("Mulai Lembaran Baru 2027") with "Buat kebiasaan pertama" and "Pakai paket reset" (6 habits, idempotent: no duplicates if pressed twice). Tests.
-      Verify: global verify
-- [ ] T2.9 Stats tab: 13-week heatmap, 30-day completion %, global best streak, per-habit stats, weekly bars; follows "today unlogged is not a miss". Tests for rendering with sample data.
-      Verify: global verify
-- [ ] T2.10 Journal tab: mood selector + note per selected date, save, history list. Do not lose unsaved text when switching tabs/dates (local draft). Tests.
-      Verify: global verify
-- [ ] T2.11 Coach part 1: sub-tabs, 24-week roadmap grouped by phase with computed date ranges, current-week auto-selection, week detail with sessions + note + totalKm. Tests.
-      Verify: global verify
-- [ ] T2.12 Coach part 2: gates (passed/repeat/downgrade + fallback texts), marathon start date setting, "Sync minggu ini ke tracker" (creates/updates the marathon_run habit with correct run days),
-      "Tambah Strength A/B" (idempotent), strength exercise lists, workout timer (start/pause/reset, wall-clock based). Tests for sync + idempotency.
-      Verify: global verify
-- [ ] T2.13 Settings: nickname, sound toggle, theme (already exists: reuse), marathon start date link, notification section as a disabled placeholder ("segera hadir"), danger zone
-      "Reset semua data" (two-step confirm). Tests.
-      Verify: global verify
-- [ ] T2.14 Settings data section: Export JSON (download), Import from MVP (paste JSON or choose file -> preview counts -> choose merge/replace -> confirm -> result report) using
-      `importLegacyMvp`/`importBackup`. Document usage in docs/MIGRATION.md. Tests with fixtures.
-      Verify: global verify
-- [ ] T2.15 Playwright e2e: create habit -> check in -> reload -> persists; import legacy fixture; coach sync week to tracker. Then write `docs/PARITY.md`: table MVP feature -> status -> deviations.
-      Tick Phase 2 in ROADMAP.md.
+- Do not re-read files you already know. Do not paste long command output (last ~15 lines or the failing part only). Final report under 10 lines.
+- Prefer one commit per task. Keep components under ~200 lines.
+
+Verify (UI tasks): `pnpm typecheck && pnpm lint && pnpm build`
+Verify (tasks touching domain/data): `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
+
+## PHASE 1 — close (branch phase-1-domain-data)
+
+- [x] T1.1 legacy tests
+- [x] T1.2 schemas tests
+- [x] T1.3 marathon tests
+- [x] T1.4 stats tests
+- [x] T1.5 repositories tests
+- [ ] T1.6 Backup round-trip test (the ONLY new test in Phase 1). Create `src/data/backup.test.ts` (wherever exportAll/importBackup/importLegacyMvp live), fake-indexeddb, fresh DB per test.
+      Cases: (a) export -> wipe -> importBackup gives identical habits/logs and identical derived XP + streaks; (b) importLegacyMvp with one realistic MVP payload
+      (bare-string logs + isMarathonRun/isStrengthA flags) writes correct `kind` and returns a report; (c) invalid record or garbage input = no throw, DB unchanged.
+      Fix any real bug the test reveals. Verify: `pnpm test`
+- [ ] T1.7 Close Phase 1. Remove coverage thresholds from vite.config.ts (keep the provider config). Tick Phase 1 in docs/ROADMAP.md. Fix the "Phase 2 first steps" text
+      to the real Phase 2 (feature port). Add a line in docs/DECISIONS.md: "Test policy slimmed: tests only for domain logic, import/backup, one offline e2e."
+      Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Working tree must be clean.
+- [ ] T1.8 STOP: tell the human "Phase 1 ready to merge". Do not start Phase 2 until told it is merged or to continue from it.
+
+## PHASE 2 — feature port (branch phase-2-feature-port). Reference: legacy/mvp.html for copy, layout and behavior. No tests in this phase.
+
+- [ ] T2.1 Foundations. Add deps if missing: vaul, react-hook-form, @hookform/resolvers, lucide-react. Create `src/locales/id.ts` (all UI strings by feature).
+      Create `src/components/ui/`: Button, Sheet (vaul, focus trap, Esc), Toast (provider + hook), ProgressRing (SVG), EmptyState.
+      Create `src/lib/audio.ts` (WebAudio, lazy init on first user gesture, `complete` + `levelup` sounds, respects the sound setting; no Tone.js) and `src/lib/haptics.ts` (feature-detected).
+- [ ] T2.2 Header + calendar. Gamification header (avatar, rank title, XP bar "x / 100 XP", quote, level-up toast when level increases) replacing the static header,
+      reading XP/level from the domain functions + live data. Weekly calendar strip (Mon–Sun) with selectedDate store (Zustand), per-day completion indicator,
+      and the "Kembali ke hari ini" bar when viewing a past date.
+- [ ] T2.3 Today view. Progress card (ring, "x dari y Selesai", best-streak chip, handles 0 habits). Habit list grouped Pagi/Siang/Malam; habit card with icon/color/name/reminder/
+      streak/count-target; primary tap cycles/increments exactly like `handleCardPrimaryTap` in the MVP; overflow menu (done/skipped/missed/reset + edit/delete entry points);
+      sound + haptic on completion; level-up check after each change. Empty state "Mulai Lembaran Baru 2027" with "Buat kebiasaan pertama" and
+      "Pakai paket reset" (6 habits, idempotent: pressing twice creates no duplicates).
+- [ ] T2.4 Habit sheet. Create/edit/delete (react-hook-form + zod): template quick-add, name, time of day, reminder time, color, icon, frequency (everyday / custom day chips),
+      target + unit. Edit keeps id and history. Delete = two-step confirm (soft-delete, offer archive). FAB opens it.
+- [ ] T2.5 Stats tab. 13-week heatmap, 30-day completion %, global best streak, per-habit stats, weekly bars (use `src/domain/stats.ts`; today unlogged is not a miss).
+- [ ] T2.6 Journal tab. Mood selector + note per selected date, save, history list. Keep an unsaved local draft so text isn't lost when switching tabs/dates.
+- [ ] T2.7 Coach part 1. Sub-tabs, 24-week roadmap grouped by phase with computed date ranges, current-week auto-selection, week detail (sessions, note, totalKm).
+- [ ] T2.8 Coach part 2. Gates (passed/repeat/downgrade + fallback texts), marathon start date setting, "Sync minggu ini ke tracker" (creates/updates the marathon_run habit with correct run days),
+      "Tambah Strength A/B" (idempotent), strength exercise lists, workout timer (start/pause/reset, wall-clock based so it survives tab throttling).
+- [ ] T2.9 Settings. Nickname, sound toggle, theme (reuse), marathon start date, notification section as a disabled placeholder ("segera hadir"),
+      Export JSON (download), Import from MVP (paste JSON or choose file -> preview counts -> merge/replace -> confirm -> result report) using `importLegacyMvp`/`importBackup`,
+      danger zone "Reset semua data" (two-step confirm). Document the import steps in docs/MIGRATION.md.
+- [ ] T2.10 Parity checklist. Write `docs/PARITY.md`: table MVP feature -> status (done / changed / missing) -> notes, based on reading the code, plus a "Manual check" list for the human
+      (create habit, check in, reload, level up, journal, coach sync, import MVP JSON, theme/sound). Tick Phase 2 in ROADMAP.md.
+      Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
+- [ ] T2.11 STOP: tell the human "Phase 2 ready to merge". Do not start Phase 3 until told.
+
+## PHASE 3 — PWA + first deploy (branch phase-3-pwa-deploy)
+
+- [ ] T3.1 PWA core. vite-plugin-pwa with `strategies: 'injectManifest'`, `src/sw.ts` (Workbox precacheAndRoute, cleanupOutdatedCaches, navigation fallback), `registerType: 'prompt'`.
+      Manifest: name "LevelUp 2027", short_name "LevelUp", lang id, standalone, start_url /today, theme/background #0B0F19, shortcuts Today + "Tambah kebiasaan".
+      Icons via @vite-pwa/assets-generator from one source SVG (rocket/arrow on indigo->purple gradient): 64/192/512, maskable, apple-touch-icon, favicon. Commit source + output.
+      Verify: `pnpm build` produces sw + manifest.
+- [ ] T3.2 PWA UX. `useRegisterSW` -> toast "Versi baru tersedia — Muat ulang" (never reload while a sheet/form has unsaved input) + one-time "Siap dipakai offline".
+      Settings: install button via `beforeinstallprompt` + dismissible iOS "Add to Home Screen" card. `viewport-fit=cover` + env(safe-area-inset-*) on header, bottom nav, FAB.
+      Small non-blocking offline indicator. Confirm zoom is NOT disabled.
+- [ ] T3.3 Deploy config. vercel.json: SPA rewrite, `/sw.js` + manifest no-cache, immutable hashed assets, security headers, first CSP
+      (default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'self').
+      Lazy-load routes (Coach, Stats, Journal). Report initial JS gzip size (target < 200 KB).
+- [ ] T3.4 The ONE e2e (the only Phase 3 test). Playwright against `pnpm build && pnpm preview`: load -> create a habit -> go offline -> reload -> check in -> reload -> still persisted.
+      Verify: `pnpm test:e2e`
+- [ ] T3.5 README: "Deploy to Vercel" (Vite preset, build command, output dir) and "Install on phone". Tick Phase 3 in ROADMAP.md.
       Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
-- [ ] T2.16 STOP: tell the human "Phase 2 ready to merge". Do not start Phase 3 until told.
-
-## PHASE 3 — PWA hardening + first deploy (branch phase-3-pwa-deploy)
-
-- [ ] T3.1 vite-plugin-pwa with `strategies: 'injectManifest'`, `src/sw.ts` (Workbox precacheAndRoute, cleanupOutdatedCaches, navigation fallback), `registerType: 'prompt'`,
-      devOptions to test locally. Verify: `pnpm build` produces sw + manifest; `pnpm preview` serves them.
-- [ ] T3.2 Manifest (name "LevelUp 2027", short_name "LevelUp", lang id, standalone, start_url /today, theme/background #0B0F19, shortcuts Today + "Tambah kebiasaan")
-      and icons via @vite-pwa/assets-generator from one source SVG (rocket/arrow on indigo->purple gradient): 64/192/512, maskable, apple-touch-icon, favicon. Commit source + output.
-- [ ] T3.3 Update UX: `useRegisterSW` -> toast "Versi baru tersedia — Muat ulang" with a button (never reload while a sheet/form has unsaved input) and a one-time "Siap dipakai offline".
-      Install UX in Settings: `beforeinstallprompt` button (Android/desktop) + iOS "Add to Home Screen" instruction card (dismissible).
-- [ ] T3.4 Safe areas: `viewport-fit=cover`, env(safe-area-inset-*) on header, bottom nav, FAB. Offline indicator (small, non-blocking). Confirm zoom is NOT disabled.
-- [ ] T3.5 Playwright offline test against `pnpm build && pnpm preview`: load -> setOffline(true) -> reload -> check in -> reload -> still persisted; manifest valid; SW registered.
-- [ ] T3.6 vercel.json: SPA rewrite, `/sw.js` + manifest no-cache, immutable hashed assets, security headers, first CSP (default-src 'self'; style-src 'self' 'unsafe-inline';
-      img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'self'). Lazy-load routes (Coach, Stats, Journal). Report bundle size; target initial JS < 200 KB gzip.
-- [ ] T3.7 README: "Deploy to Vercel" (Vite preset, build command, output dir) and "Install on phone". Tick Phase 3 in ROADMAP.md.
-      Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
-- [ ] T3.8 STOP: tell the human "Phase 3 ready: push, open PR, connect Vercel". Do not start Phase 4.
+- [ ] T3.6 STOP: tell the human "Phase 3 ready: push, open PR, connect Vercel". Do not start Phase 4.
