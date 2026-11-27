@@ -166,3 +166,8 @@ Resolution, in three parts:
    the branch threshold is set to 90 (legacy.ts: 94.9%, schemas.ts: 100%). The
    T1.8 global run is the real Phase 1 gate: it must confirm every Phase 1
    file has an entry and appears in the coverage report.
+
+Superseded: gate removed per slim test policy (2026-11-27). `src/test/coverageGate.ts` and the
+threshold wiring in `vite.config.ts` are deleted; the coverage provider config stays but no
+thresholds are enforced. Tests exist where the queue asks for them, and the human verifies UI work
+in the browser.
