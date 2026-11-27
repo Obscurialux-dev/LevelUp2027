@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B0F19">
+    <title>LevelUp 2027 - Habit &amp; Self-Improvement Tracker</title>
+
+    <!-- Tailwind CSS (Pinned v3.4.15) -->
+    <script src="https://cdn.tailwindcss.com/3.4.15"></script>
+
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons (Pinned v0.468.0) -->
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+
+    <!-- Tone.js untuk efek suara kepuasan (Pinned v14.8.49) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                darkMode: 'class',
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Inter', 'sans-serif'],
+                            mono: ['JetBrains Mono', 'monospace'],
+                        },
+                        colors: {
+                            darkbg: '#0B0F19',
+                            darkcard: '#131A2B',
+                            darkborder: '#1E293B',
+                        },
+                        animation: {
+                            'pop': 'pop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+                            'float': 'float 3s ease-in-out infinite',
+                        },
+                        keyframes: {
+                            pop: {
+                                '0%': { transform: 'scale(0.96)' },
+                                '50%': { transform: 'scale(1.02)' },
+                                '100%': { transform: 'scale(1)' },
+                            },
+                            float: {
+                                '0%, 100%': { transform: 'translateY(0)' },
+                                '50%': { transform: 'translateY(-4px)' },
+                            }
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        body {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.5s ease-in-out;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkbg dark:text-slate-100 font-sans transition-colors duration-300 min-h-screen pb-24">
+
+    <!-- Container Utama Mobile-First (~380px - 460px) -->
+    <div class="max-w-[460px] mx-auto min-h-screen flex flex-col relative">
+
+        <!-- =====================================================================
+             HEADER, GAMIFICATION & KALENDER MINGGUAN
+        ====================================================================== -->
+        <header class="sticky top-0 z-30 bg-slate-50/95 dark:bg-darkbg/95 backdrop-blur-md border-b border-slate-200 dark:border-darkborder px-4 pt-3.5 pb-3">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                    <p class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 tracking-wide uppercase">Road to 2027 🚀</p>
+                    <h1 id="greetingText" class="text-base sm:text-lg font-extrabold tracking-tight truncate">Bangkit &amp; Fokus!</h1>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <!-- Badge Status Penyimpanan Lokal -->
+                    <div id="storageStatusBadge" class="px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold flex items-center gap-1.5" title="Data disimpan otomatis di perangkat">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span id="storageStatusText">Tersimpan lokal</span>
+                    </div>
+                    <!-- Tombol Dark/Light Mode -->
+                    <button type="button" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Ganti Tema Gelap atau Terang" class="min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                        <span id="themeIconSlot" class="text-base">☀️</span>
+                    </button>
+                    <!-- Tombol Pengaturan -->
+                    <button type="button" onclick="openSettingsModal()" aria-label="Pengaturan Aplikasi" class="min-w-[44px] min-h-[44px] rounded-xl bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition">
+                        <span class="text-base">⚙️</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kartu Status Karakter RPG & XP Bar -->
+            <div class="bg-gradient-to-r from-indigo-600/10 via-purple-600/10 to-pink-600/10 dark:from-indigo-500/15 dark:via-purple-500/15 dark:to-pink-500/15 border border-indigo-500/20 rounded-2xl p-2.5 mb-3 flex items-center gap-3">
+                <div id="avatarContainer" class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl shadow-md animate-float shrink-0">
+                    🌱
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between text-xs font-bold mb-1">
+                        <span id="rankTitle" class="text-indigo-700 dark:text-indigo-300 truncate">Lv.1 • Pemula Bangkit</span>
+                        <span id="xpText" class="font-mono text-[11px] text-slate-500 dark:text-slate-400">0 / 100 XP</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="xpProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                    </div>
+                    <p id="avatarQuote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 truncate">"Keluar dari zona nyaman dimulai dari hari ini."</p>
+                </div>
+            </div>
+
+            <!-- Kalender Mingguan 7 Hari (Sen - Min) -->
+            <div class="flex items-center justify-between gap-1" id="weeklyCalendar"></div>
+
+            <!-- Bar Kembali ke Hari Ini (muncul saat memilih tanggal lampau) -->
+            <div id="backToTodayBar" class="hidden mt-2 flex items-center justify-between bg-indigo-500/10 border border-indigo-500/25 rounded-xl px-3 py-1.5">
+                <span class="text-[11px] font-medium text-indigo-700 dark:text-indigo-300">Melihat catatan tanggal lain</span>
+                <button type="button" onclick="goToToday()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold hover:bg-indigo-700 transition">
+                    Kembali ke hari ini
+                </button>
+            </div>
+        </header>
+
+        <!-- =====================================================================
+             KONTEN UTAMA (4 TAB)
+        ====================================================================== -->
+        <main class="flex-1 px-4 pt-4">
+
+            <!-- TAB 1: HARI INI (TODAY VIEW) -->
+            <section id="view-today" class="space-y-4">
+                <!-- Ringkasan Progres Harian (Progress Ring Card) -->
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-4 flex items-center justify-between gap-3 shadow-sm">
+                    <div class="space-y-1 min-w-0">
+                        <span id="selectedDateLabel" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400">Hari Ini</span>
+                        <h2 id="progressTitle" class="text-base font-bold">0 dari 0 Selesai</h2>
+                        <p id="progressSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Buat kebiasaan pertama untuk mulai melacak.</p>
+                        <div class="pt-1 flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-orange-500/10 text-orange-600 dark:text-orange-400">
+                                🔥 Best Streak: <span id="globalBestStreak">0</span> Hari
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Circular Progress Ring -->
+                    <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                        <svg class="w-20 h-20" viewBox="0 0 80 80" aria-hidden="true">
+                            <circle class="text-slate-200 dark:text-slate-800 stroke-current" stroke-width="7" cx="40" cy="40" r="32" fill="transparent"></circle>
+                            <circle id="dailyProgressCircle" class="text-indigo-600 dark:text-indigo-500 progress-ring__circle stroke-current" stroke-width="7" stroke-linecap="round" cx="40" cy="40" r="32" fill="transparent" stroke-dasharray="201.06" stroke-dashoffset="201.06"></circle>
+                        </svg>
+                        <span id="dailyProgressPercent" class="absolute text-sm font-extrabold font-mono">0%</span>
+                    </div>
+                </div>
+
+                <!-- Daftar Kebiasaan Dikelompokkan Pagi / Siang / Malam -->
+                <div id="habitListsContainer" class="space-y-5"></div>
+
+                <!-- Empty State Ramah (Saat 0 Kebiasaan) -->
+                <div id="emptyState" class="hidden text-center py-9 px-4 bg-white dark:bg-darkcard border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl space-y-3">
+                    <div class="w-16 h-16 bg-indigo-500/10 text-indigo-500 rounded-2xl flex items-center justify-center mx-auto text-3xl">
+                        🎯
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-base">Mulai Lembaran Baru 2027</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                            Belum ada kebiasaan aktif. Buat satu kebiasaan kecil sekarang atau langsung gunakan 6 kebiasaan Paket Reset anti-malas.
+                        </p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+                        <button type="button" onclick="openAddModal()" class="min-h-[44px] px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-500/25 transition">
+                            + Buat kebiasaan pertama
+                        </button>
+                        <button type="button" onclick="applyResetPack()" class="min-h-[44px] px-4 py-2.5 bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold rounded-xl transition">
+                            ⚡ Pakai paket reset
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: COACH ROADMAP LARI 6 BULAN KE FULL MARATHON (42,2 KM) -->
+            <section id="view-coach" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold">Coach Lari: Nol → Full Marathon</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">24 Minggu (42,2 km) • Target utama: FINISH sehat</p>
+                </div>
+
+                <!-- Sub-Navigasi Coach (3 Pilar Utama) -->
+                <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 dark:bg-darkcard p-1 rounded-2xl border border-slate-200 dark:border-darkborder">
+                    <button type="button" onclick="switchCoachSubTab('plan')" id="subtab-plan" class="min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition">
+                        🏃 Plan 24 Mgg
+                    </button>
+                    <button type="button" onclick="switchCoachSubTab('strength')" id="subtab-strength" class="min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-bold text-slate-600 dark:text-slate-400 transition">
+                        🦵 Strength A/B
+                    </button>
+                    <button type="button" onclick="switchCoachSubTab('guide')" id="subtab-guide" class="min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-bold text-slate-600 dark:text-slate-400 transition">
+                        🧭 Panduan &amp; Race
+                    </button>
+                </div>
+
+                <!-- =============================================================
+                     SUB-TAB 1: PLAN 24 MINGGU, MINGGU AKTIF & GERBANG KELULUSAN
+                ============================================================== -->
+                <div id="coach-plan" class="space-y-4">
+                    <!-- Kartu Kontrol Tanggal Mulai & Minggu Aktif -->
+                    <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-4 rounded-2xl border border-indigo-500/30 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="coachPhaseBadge" class="text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-950 px-2 py-0.5 rounded">Fase 1 • Fondasi</span>
+                            <span id="coachEstRaceDate" class="text-[11px] font-mono text-indigo-300">Race: 16 Mei 2027</span>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h3 id="coachActiveWeekTitle" class="text-base font-extrabold">Minggu ke-1 dari 24</h3>
+                                <p id="coachActiveWeekSummary" class="text-xs text-slate-300 mt-0.5">Target: hadir dan selesai tanpa cedera</p>
+                            </div>
+                            <select id="coachWeekJumpSelect" onchange="selectCoachWeek(this.value)" aria-label="Pilih Minggu Latihan" class="min-h-[44px] px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-mono font-bold">
+                                <!-- Diisi via JS 1..24 -->
+                            </select>
+                        </div>
+
+                        <!-- Input Tanggal Mulai Plan -->
+                        <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+                            <label for="marathonStartDateInput" class="text-[11px] text-slate-300">Mulai program:</label>
+                            <input type="date" id="marathonStartDateInput" onchange="updateMarathonStartDate(this.value)" class="min-h-[38px] px-2.5 py-1 rounded-xl bg-white/10 border border-white/20 text-white text-xs font-mono">
+                        </div>
+                    </div>
+
+                    <!-- Detail Sesi Minggu Terpilih -->
+                    <div id="coachActiveWeekCard" class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                        <!-- Di-render via JS -->
+                    </div>
+
+                    <!-- 3 Gerbang Kelulusan (Go / No-Go Milestones) -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                        <div>
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">🚦 3 Gerbang Kelulusan (Go / No-Go)</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Evaluasi jujur sebelum naik fase. Jangan dipaksa jika belum siap.</p>
+                        </div>
+                        <div id="graduationGatesList" class="space-y-2.5">
+                            <!-- Di-render via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan 4 Fase (Collapsible per Fase) -->
+                    <div class="space-y-2" id="allPhasesAccordion">
+                        <!-- Di-render via JS -->
+                    </div>
+                </div>
+
+                <!-- =============================================================
+                     SUB-TAB 2: STRENGTH A & B (PENCEGAHAN CEDERA TANPA GYM)
+                ============================================================== -->
+                <div id="coach-strength" class="hidden space-y-4">
+                    <div class="bg-gradient-to-br from-emerald-900 to-teal-950 text-white p-4 rounded-2xl border border-emerald-500/30 space-y-2">
+                        <span class="text-[10px] font-bold uppercase tracking-wider bg-emerald-400 text-slate-950 px-2 py-0.5 rounded">2× / Minggu • Tanpa Gym</span>
+                        <h3 class="text-sm font-extrabold">Latihan Kekuatan Anti-Cedera Pelari</h3>
+                        <p class="text-xs text-emerald-100 leading-relaxed">
+                            Fokus memperkuat pinggul, glutes, betis, dan core agar sendi tahan benturan jarak jauh. <b>Mgg 20–23 turunkan jadi 2 set, Mgg 24 (Race Week) libur total.</b>
+                        </p>
+                    </div>
+
+                    <!-- Timer Latihan & Istirahat Antar Set -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-sm font-extrabold">⏱️ Timer Plank &amp; Istirahat Set</h4>
+                                <p class="text-[11px] text-slate-500">45 detik tahan / jeda istirahat antar set</p>
+                            </div>
+                            <button type="button" onclick="addStrengthHabitsQuick()" class="min-h-[44px] px-3 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold hover:bg-indigo-500/20 transition shrink-0">
+                                + Habit Rab &amp; Jum
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-100 dark:bg-slate-900 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p id="timerExerciseName" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 truncate">Plank / Istirahat Set</p>
+                                <p id="timerDisplay" class="text-2xl font-extrabold font-mono mt-0.5">00:45</p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button type="button" onclick="toggleWorkoutTimer()" id="timerStartBtn" class="min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+                                    Mulai
+                                </button>
+                                <button type="button" onclick="resetWorkoutTimer()" aria-label="Reset Timer" class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                                    🔄
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Strength A (Rabu, ±25 menit) -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">💪 Strength A (Rabu • ±25 Menit)</h4>
+                            <span class="text-[10px] font-mono text-slate-400">3 Set</span>
+                        </div>
+                        <div id="strengthAList" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Strength B (Jumat, Ringan, 15-20 menit) -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">🦵 Strength B Ringan (Jumat • 15–20 Menit)</h4>
+                            <span class="text-[10px] font-mono text-slate-400">2–3 Set</span>
+                        </div>
+                        <div id="strengthBList" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <!-- =============================================================
+                     SUB-TAB 3: ATURAN EMAS, NUTRISI TROPIS, RACE DAY & RECOVERY
+                ============================================================== -->
+                <div id="coach-guide" class="hidden space-y-4">
+                    <!-- Aturan Emas & Lampu Lalu Lintas Nyeri -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-500">🏆 5 Aturan Emas &amp; Lampu Lalu Lintas Nyeri</h4>
+                        <ul class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                            <li><b>1. 80–90% Easy:</b> Bisa ngobrol kalimat penuh (skala 3–4/10).</li>
+                            <li><b>2. Naik Pelan:</b> Volume naik maks ±10%, ada minggu ringan tiap 3–4 minggu.</li>
+                            <li><b>3. Jalan Bukan Gagal:</b> Run/walk terjadwal dipakai dari Mgg 1 sampai finish.</li>
+                        </ul>
+                        <div class="space-y-1.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+                            <p class="p-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">🟢 <b>Hijau:</b> Pegal otot ringan yang hilang saat pemanasan → Lanjut.</p>
+                            <p class="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300">🟡 <b>Kuning:</b> Nyeri 3–4/10 menetap saat lari → Kurangi / libur 2–3 hari.</p>
+                            <p class="p-2 rounded-xl bg-rose-500/10 text-rose-700 dark:text-rose-300">🔴 <b>Merah:</b> Nyeri tajam, titik di tulang, pincang, bengkak → <b>STOP</b> &amp; periksa dokter/fisio.</p>
+                        </div>
+                    </div>
+
+                    <!-- Nutrisi, Hidrasi & Cuaca Tropis / Ramadan -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-2.5">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-500">💧 Nutrisi, Tropis &amp; Ramadan</h4>
+                        <ul class="text-xs space-y-2 text-slate-600 dark:text-slate-300">
+                            <li>• <b>Jangan diet defisit ekstrem:</b> Makan cukup karbo &amp; protein. Long run wajib sarapan ringan 1–2 jam sebelumnya.</li>
+                            <li>• <b>Minuman manis:</b> Sehari-hari ganti air putih/kopi/teh tawar. Minuman manis/gel hanya dipakai saat long run (&gt;75 mnt) target <b>30–60g karbo/jam</b>.</li>
+                            <li>• <b>Panas tropis:</b> Lari sebelum 07:00 atau setelah 17:30. Pace melambat 15–30 dtk/km itu wajar, ikuti <i>talk test</i>.</li>
+                            <li>• <b>Puasa Ramadan (±Feb–Mar 2027, Fase 2):</b> Geser lari ke setelah berbuka dan kurangi volume ±20–30%, jangan lompati minggu.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Strategi Race Day & Estimasi Waktu -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">🏁 Strategi Race Day (42,2 km)</h4>
+                        <div class="grid grid-cols-2 gap-2 text-[11px] bg-slate-50 dark:bg-slate-900/70 p-2.5 rounded-xl">
+                            <div><span class="text-slate-400">Tes 10K 60:00</span> → <b>FM ±5:00</b></div>
+                            <div><span class="text-slate-400">Tes 10K 65:00</span> → <b>FM ±5:25</b></div>
+                            <div><span class="text-slate-400">Tes 10K 70:00</span> → <b>FM ±5:50</b></div>
+                            <div><span class="text-slate-400">Tes 10K 75:00</span> → <b>FM ±6:15</b></div>
+                        </div>
+                        <ol class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300 list-decimal list-inside">
+                            <li>Pola <b>8' lari / 1' jalan</b> dari km 1 (turunkan ke 5:1 atau 3:1 setelah km 30).</li>
+                            <li><b>5 km pertama sengaja 20–30 detik/km lebih lambat</b> dari rencana.</li>
+                            <li>Jalan di setiap aid station, ambil karbo tiap ±40 menit (sudah dicoba di long run).</li>
+                            <li>Pakai pelumas anti-gesek (vaselin/balm) di titik gesekan.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Panduan Jika Rencana Meleset -->
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-500">🔄 Kalau Rencana Meleset</h4>
+                        <div class="text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                            <p>• <b>Lewat 1–3 hari:</b> Lanjut jadwal. Jangan "membayar" sesi yang terlewat.</p>
+                            <p>• <b>Lewat 4–7 hari (sakit/lembur):</b> Ulangi minggu tersebut.</p>
+                            <p>• <b>Lewat 10–14 hari:</b> Mundur 2 minggu di plan.</p>
+                            <p>• <b>Demam/flu:</b> Libur total sampai 2 hari bebas demam.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: STATISTIK & HEATMAP 13 MINGGU -->
+            <section id="view-stats" class="hidden space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold">Statistik &amp; Konsistensi</h2>
+                    <span class="text-xs font-mono bg-indigo-500/10 text-indigo-500 px-2.5 py-1 rounded-lg font-bold">30 Hari &amp; 13 Minggu</span>
+                </div>
+
+                <!-- 3 Kartu Ringkasan Utama -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 rounded-2xl text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Sukses 30 Hari</p>
+                        <p id="statCompletionRate" class="text-lg font-extrabold text-emerald-500 mt-0.5 font-mono">0%</p>
+                    </div>
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 rounded-2xl text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Streak Terbaik</p>
+                        <p id="statBestStreak" class="text-lg font-extrabold text-orange-500 mt-0.5 font-mono">0d</p>
+                    </div>
+                    <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3 rounded-2xl text-center">
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Total XP</p>
+                        <p id="statTotalXP" class="text-lg font-extrabold text-amber-500 mt-0.5 font-mono">0</p>
+                    </div>
+                </div>
+
+                <!-- Grafik Batang 7 Hari Terakhir -->
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold">Grafik 7 Hari Terakhir</h3>
+                        <span class="text-[11px] text-slate-400">Persentase selesai</span>
+                    </div>
+                    <div id="weeklyBarChart" class="grid grid-cols-7 gap-2 items-end h-28 pt-3"></div>
+                </div>
+
+                <!-- GitHub-style Contribution Heatmap (13 Minggu: Kolom = Minggu, Baris = Sen-Min) -->
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                    <div>
+                        <h3 class="text-sm font-bold">Heatmap Konsistensi (13 Minggu)</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Kolom = minggu, Baris = Sen–Min</p>
+                    </div>
+
+                    <div class="flex gap-2 items-start overflow-x-auto pb-1">
+                        <!-- Label Baris Sen-Min -->
+                        <div class="grid grid-rows-7 gap-1 text-[9px] font-mono text-slate-400 pt-0.5 shrink-0">
+                            <span class="h-3.5 flex items-center">Sen</span>
+                            <span class="h-3.5 flex items-center">Sel</span>
+                            <span class="h-3.5 flex items-center">Rab</span>
+                            <span class="h-3.5 flex items-center">Kam</span>
+                            <span class="h-3.5 flex items-center">Jum</span>
+                            <span class="h-3.5 flex items-center">Sab</span>
+                            <span class="h-3.5 flex items-center">Min</span>
+                        </div>
+                        <!-- Grid 13 Kolom x 7 Baris -->
+                        <div id="heatmapGrid" class="grid grid-flow-col grid-rows-7 gap-1 flex-1 min-w-[260px]"></div>
+                    </div>
+
+                    <!-- Legenda Heatmap -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-rose-500/25 border border-rose-500/40 inline-block"></span>
+                            <span>Bolong (0%)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-slate-200 dark:bg-slate-800 inline-block"></span>
+                            <span>Tanpa target</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <span>Sebagian</span>
+                            <span class="w-3 h-3 rounded-sm bg-emerald-300 dark:bg-emerald-900 inline-block"></span>
+                            <span class="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-emerald-700 inline-block"></span>
+                            <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+                            <span>Penuh</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rincian Per Kebiasaan (30 Hari + Streak) -->
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-3">
+                    <h3 class="text-sm font-bold">Performa Per Kebiasaan (30 Hari)</h3>
+                    <div id="habitStatsBreakdown" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- TAB 4: JURNAL & MOOD REFLEKSI -->
+            <section id="view-journal" class="hidden space-y-4">
+                <div>
+                    <h2 class="text-lg font-extrabold">Catatan &amp; Evaluasi Diri</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Catat mood, alasan kenapa tugas tertunda, atau kemenangan kecil hari ini.</p>
+                </div>
+
+                <div class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-4 rounded-2xl space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold mb-2">Suasana Hati (<span id="journalDateLabel">Hari Ini</span>)</label>
+                        <div class="grid grid-cols-5 gap-1.5" id="moodSelector">
+                            <button type="button" onclick="selectMood('🔥')" data-mood="🔥" class="mood-btn min-h-[54px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-lg hover:scale-105 transition flex flex-col items-center justify-center gap-1">
+                                <span>🔥</span><span class="text-[10px] font-medium">On Fire</span>
+                            </button>
+                            <button type="button" onclick="selectMood('😊')" data-mood="😊" class="mood-btn min-h-[54px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-lg hover:scale-105 transition flex flex-col items-center justify-center gap-1">
+                                <span>😊</span><span class="text-[10px] font-medium">Baik</span>
+                            </button>
+                            <button type="button" onclick="selectMood('😐')" data-mood="😐" class="mood-btn min-h-[54px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-lg hover:scale-105 transition flex flex-col items-center justify-center gap-1">
+                                <span>😐</span><span class="text-[10px] font-medium">Biasa</span>
+                            </button>
+                            <button type="button" onclick="selectMood('😴')" data-mood="😴" class="mood-btn min-h-[54px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-lg hover:scale-105 transition flex flex-col items-center justify-center gap-1">
+                                <span>😴</span><span class="text-[10px] font-medium">Ngantuk</span>
+                            </button>
+                            <button type="button" onclick="selectMood('🤯')" data-mood="🤯" class="mood-btn min-h-[54px] p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-lg hover:scale-105 transition flex flex-col items-center justify-center gap-1">
+                                <span>🤯</span><span class="text-[10px] font-medium">Overthink</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="journalNoteInput" class="block text-xs font-bold mb-1.5">Catatan Singkat / Alasan Kendala</label>
+                        <textarea id="journalNoteInput" rows="3" placeholder="Tulis alasan jika ada kebiasaan yang terlewat atau evaluasi hari ini..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 p-3 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    </div>
+
+                    <button type="button" onclick="saveJournal()" class="w-full min-h-[44px] py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md shadow-indigo-500/20 transition flex items-center justify-center gap-2">
+                        <span>💾</span> Simpan Catatan
+                    </button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Riwayat Refleksi</h3>
+                    <div id="journalHistoryList" class="space-y-2.5"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- =====================================================================
+             FLOATING ACTION BUTTON (FAB) & BOTTOM NAVIGATION BAR
+        ====================================================================== -->
+        <button type="button" onclick="openAddModal()" aria-label="Tambah Kebiasaan Baru" class="fixed bottom-20 right-5 md:right-[calc(50%-210px)] z-40 w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-600/30 flex items-center justify-center text-2xl font-bold hover:scale-105 active:scale-95 transition">
+            +
+        </button>
+
+        <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-darkcard/95 backdrop-blur-md border-t border-slate-200 dark:border-darkborder" aria-label="Navigasi Utama">
+            <div class="max-w-[460px] mx-auto flex items-center justify-around py-1.5 px-2">
+                <button type="button" onclick="switchTab('today')" id="nav-today" class="nav-btn min-w-[64px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-indigo-600 dark:text-indigo-400 font-bold">
+                    <span class="text-base leading-none">✅</span>
+                    <span class="text-[11px]">Hari Ini</span>
+                </button>
+                <button type="button" onclick="switchTab('coach')" id="nav-coach" class="nav-btn min-w-[64px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                    <span class="text-base leading-none">🔥</span>
+                    <span class="text-[11px]">Coach</span>
+                </button>
+                <button type="button" onclick="switchTab('stats')" id="nav-stats" class="nav-btn min-w-[64px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                    <span class="text-base leading-none">📊</span>
+                    <span class="text-[11px]">Statistik</span>
+                </button>
+                <button type="button" onclick="switchTab('journal')" id="nav-journal" class="nav-btn min-w-[64px] min-h-[48px] flex flex-col items-center justify-center gap-0.5 py-1 px-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
+                    <span class="text-base leading-none">📓</span>
+                    <span class="text-[11px]">Jurnal</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- =========================================================================
+         MODAL TAMBAH / EDIT KEBIASAAN
+    ========================================================================== -->
+    <div id="addHabitModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="habitModalTitle">
+        <div class="bg-white dark:bg-darkcard w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-darkborder p-5 space-y-4 max-h-[92vh] overflow-y-auto animate-pop">
+
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 id="habitModalTitle" class="text-base font-extrabold">Target Kebiasaan Baru</h3>
+                    <p id="habitModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Klik template langsung tambah, atau isi 3 langkah di bawah</p>
+                </div>
+                <button type="button" onclick="closeAddModal()" aria-label="Tutup Modal" class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Template Populer (Klik Langsung Menambahkan Tanpa Konfirmasi Tambahan) -->
+            <div id="templateSection">
+                <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-2">⚡ Template Instan (Klik Langsung Tambah)</p>
+                <div class="flex gap-2 overflow-x-auto pb-2">
+                    <button type="button" onclick="quickAddTemplate('Minum air putih', 'Pagi', '08:00', 'blue', '💧', 8, 'gelas')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/25 text-left hover:bg-blue-500/20 transition">
+                        <span class="text-sm">💧</span>
+                        <p class="text-xs font-bold mt-0.5">Minum air (8 gelas)</p>
+                        <p class="text-[10px] text-slate-500">Hitungan • 08:00</p>
+                    </button>
+                    <button type="button" onclick="quickAddTemplate('Baca 5 halaman', 'Malam', '21:00', 'amber', '📖', 5, 'halaman')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-left hover:bg-amber-500/20 transition">
+                        <span class="text-sm">📖</span>
+                        <p class="text-xs font-bold mt-0.5">Baca 5 halaman</p>
+                        <p class="text-[10px] text-slate-500">Hitungan • 21:00</p>
+                    </button>
+                    <button type="button" onclick="quickAddTemplate('Upgrade Skill / Coding 30 Menit', 'Malam', '20:00', 'indigo', '💻', 1, 'sesi')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/25 text-left hover:bg-indigo-500/20 transition">
+                        <span class="text-sm">💻</span>
+                        <p class="text-xs font-bold mt-0.5">Upgrade Skill 30m</p>
+                        <p class="text-[10px] text-slate-500">Malam • 20:00</p>
+                    </button>
+                    <button type="button" onclick="quickAddTemplate('Tidur Sebelum Jam 23:30', 'Malam', '23:00', 'purple', '🌙', 1, 'kali')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-purple-500/10 border border-purple-500/25 text-left hover:bg-purple-500/20 transition">
+                        <span class="text-sm">🌙</span>
+                        <p class="text-xs font-bold mt-0.5">Tidur &lt; 23:30</p>
+                        <p class="text-[10px] text-slate-500">Malam • 23:00</p>
+                    </button>
+                    <button type="button" onclick="quickAddTemplate('No Minuman Manis / Gula', 'Siang', '12:30', 'rose', '🚫', 1, 'hari')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/25 text-left hover:bg-rose-500/20 transition">
+                        <span class="text-sm">🚫</span>
+                        <p class="text-xs font-bold mt-0.5">Zero Sugar</p>
+                        <p class="text-[10px] text-slate-500">Siang • 12:30</p>
+                    </button>
+                    <button type="button" onclick="quickAddTemplate('Olahraga 15 Menit', 'Pagi', '07:00', 'emerald', '💪', 1, 'sesi')" class="shrink-0 min-h-[64px] px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-left hover:bg-emerald-500/20 transition">
+                        <span class="text-sm">💪</span>
+                        <p class="text-xs font-bold mt-0.5">Olahraga 15m</p>
+                        <p class="text-[10px] text-slate-500">Pagi • 07:00</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form 3 Input Inti -->
+            <form id="habitForm" onsubmit="handleSaveHabit(event)" class="space-y-3.5">
+                <input type="hidden" id="editingHabitId" value="">
+
+                <!-- Input 1: Nama Kebiasaan -->
+                <div>
+                    <label for="habitNameInput" class="block text-xs font-bold mb-1">1. Nama Kebiasaan *</label>
+                    <input type="text" id="habitNameInput" required maxlength="80" placeholder="Misal: Minum air putih, Lari pagi..." class="w-full min-h-[44px] px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <!-- Input 2: Frekuensi (Setiap hari / Hari tertentu) -->
+                <div>
+                    <label class="block text-xs font-bold mb-1.5">2. Frekuensi</label>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <button type="button" id="freqEverydayBtn" onclick="setFrequencyMode('everyday')" class="min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+                            Setiap hari
+                        </button>
+                        <button type="button" id="freqCustomBtn" onclick="setFrequencyMode('custom')" class="min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                            Hari tertentu
+                        </button>
+                    </div>
+                    <div id="customDaysWrapper" class="hidden flex gap-1.5 pt-1">
+                        <button type="button" data-day="1" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Sen</button>
+                        <button type="button" data-day="2" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Sel</button>
+                        <button type="button" data-day="3" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Rab</button>
+                        <button type="button" data-day="4" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Kam</button>
+                        <button type="button" data-day="5" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Jum</button>
+                        <button type="button" data-day="6" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Sab</button>
+                        <button type="button" data-day="0" class="day-toggle min-h-[44px] flex-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">Min</button>
+                    </div>
+                </div>
+
+                <!-- Input 3: Waktu Pengingat & Kelompok Waktu -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="habitReminderTime" class="block text-xs font-bold mb-1">3. Waktu Pengingat</label>
+                        <input type="time" id="habitReminderTime" value="07:00" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="habitTimeOfDay" class="block text-xs font-bold mb-1">Kelompok Waktu</label>
+                        <select id="habitTimeOfDay" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="Pagi">🌅 Pagi</option>
+                            <option value="Siang">☀️ Siang</option>
+                            <option value="Malam">🌙 Malam</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pengaturan Lanjutan (Collapsible: Warna, Ikon, Target Hitungan & Satuan) -->
+                <details id="advancedHabitSettings" class="group border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
+                    <summary class="min-h-[36px] text-xs font-bold text-slate-600 dark:text-slate-300 cursor-pointer list-none flex items-center justify-between">
+                        <span>⚙️ Pengaturan lanjutan (Warna, Ikon, Target Hitungan)</span>
+                        <span class="group-open:rotate-180 transition">▼</span>
+                    </summary>
+                    <div class="pt-3 space-y-3 border-t border-slate-100 dark:border-slate-800 mt-2">
+                        <!-- Target Hitungan & Satuan -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="habitTargetInput" class="block text-[11px] font-bold text-slate-500 mb-1">Target Hitungan / Hari</label>
+                                <input type="number" id="habitTargetInput" min="1" max="100" value="1" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono">
+                            </div>
+                            <div>
+                                <label for="habitUnitInput" class="block text-[11px] font-bold text-slate-500 mb-1">Satuan (Opsional)</label>
+                                <input type="text" id="habitUnitInput" maxlength="20" placeholder="gelas, halaman, menit" class="w-full min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Pilih Warna Kartu -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">Warna Kartu</label>
+                            <div class="flex flex-wrap gap-2" id="colorPicker">
+                                <button type="button" onclick="selectColor('indigo')" data-color="indigo" aria-label="Warna Indigo" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-indigo-500 ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-darkcard"></button>
+                                <button type="button" onclick="selectColor('emerald')" data-color="emerald" aria-label="Warna Hijau" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-emerald-500"></button>
+                                <button type="button" onclick="selectColor('amber')" data-color="amber" aria-label="Warna Kuning" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-amber-500"></button>
+                                <button type="button" onclick="selectColor('rose')" data-color="rose" aria-label="Warna Merah" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-rose-500"></button>
+                                <button type="button" onclick="selectColor('purple')" data-color="purple" aria-label="Warna Ungu" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-purple-500"></button>
+                                <button type="button" onclick="selectColor('blue')" data-color="blue" aria-label="Warna Biru" class="color-dot min-w-[44px] min-h-[44px] rounded-xl bg-blue-500"></button>
+                            </div>
+                        </div>
+
+                        <!-- Pilih Ikon Emoji -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-500 mb-1.5">Ikon Emoji</label>
+                            <div class="flex flex-wrap gap-2" id="iconPicker">
+                                <button type="button" onclick="selectIcon('🎯')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-indigo-500/20 border border-indigo-500 flex items-center justify-center text-lg">🎯</button>
+                                <button type="button" onclick="selectIcon('💪')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">💪</button>
+                                <button type="button" onclick="selectIcon('💧')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">💧</button>
+                                <button type="button" onclick="selectIcon('📖')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">📖</button>
+                                <button type="button" onclick="selectIcon('🌙')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">🌙</button>
+                                <button type="button" onclick="selectIcon('💻')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">💻</button>
+                                <button type="button" onclick="selectIcon('⚡')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">⚡</button>
+                                <button type="button" onclick="selectIcon('🚫')" class="icon-btn min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">🚫</button>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="flex flex-col gap-2 pt-1">
+                    <button type="submit" id="habitSubmitBtn" class="w-full min-h-[46px] py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-500/25 transition">
+                        Simpan Target Kebiasaan
+                    </button>
+                    <!-- Tombol Hapus Kebiasaan (dengan konfirmasi 2 ketukan in-app) -->
+                    <button type="button" id="deleteHabitInModalBtn" onclick="handleDeleteHabitConfirm()" class="hidden w-full min-h-[44px] py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-bold text-xs rounded-xl transition">
+                        🗑️ Hapus Kebiasaan Ini
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL PENGATURAN APLIKASI
+    ========================================================================== -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="bg-white dark:bg-darkcard w-full max-w-[460px] rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-darkborder p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-pop">
+            <div class="flex items-center justify-between">
+                <h3 id="settingsModalTitle" class="text-base font-extrabold">Pengaturan &amp; Preferensi</h3>
+                <button type="button" onclick="closeSettingsModal()" aria-label="Tutup Pengaturan" class="min-w-[44px] min-h-[44px] rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Nama Panggilan -->
+            <div class="space-y-1.5">
+                <label for="nicknameInput" class="block text-xs font-bold">Nama Panggilan</label>
+                <div class="flex gap-2">
+                    <input type="text" id="nicknameInput" maxlength="25" placeholder="Misal: Bro, Pejuang, Nama kamu..." class="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                    <button type="button" onclick="saveNickname()" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
+                        Simpan
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suara Efek -->
+            <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+                <div>
+                    <p class="text-xs font-bold">Efek Suara Kepuasan</p>
+                    <p class="text-[11px] text-slate-500">Bunyi saat mencentang &amp; naik level</p>
+                </div>
+                <button type="button" id="settingsSoundBtn" onclick="toggleSound()" class="min-h-[44px] px-4 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+                    Aktif 🔊
+                </button>
+            </div>
+
+            <!-- Notifikasi Browser -->
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/70 dark:border-slate-800">
+                <div>
+                    <p class="text-xs font-bold">Notifikasi Pengingat</p>
+                    <p id="notifPermissionStatus" class="text-[11px] text-slate-500">Izin browser: belum aktif</p>
+                </div>
+                <button type="button" onclick="requestNotificationPermission()" class="min-h-[44px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition">
+                    Aktifkan notifikasi
+                </button>
+            </div>
+
+            <!-- Paket Reset Cepat -->
+            <div class="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-2">
+                <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300">⚡ Tambah Paket Reset 2027</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Menambahkan 6 kebiasaan inti (Bangun &lt;07:00, Olahraga 15m, Tanpa gula, Balas chat cepat, 1 tugas tertunda, Tidur &lt;23:30).</p>
+                <button type="button" onclick="applyResetPack(); closeSettingsModal();" class="w-full min-h-[44px] rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 transition">
+                    Pakai paket reset
+                </button>
+            </div>
+
+            <!-- Zona Bahaya: Hapus Semua Data (Konfirmasi 2 Ketukan) -->
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" id="resetAllDataBtn" onclick="handleResetAllData()" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition">
+                    ⚠️ Hapus semua data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toastContainer" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-full max-w-[420px] px-4"></div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. KONSTANTA, UTILITAS TANGGAL & KEAMANAN (XSS ESCAPE)
+         * ============================================================================
+         */
+        const STORAGE_KEY = 'levelup2027.v1';
+
+        function escapeHTML(str) {
+            if (typeof str !== 'string') return '';
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatDateKey(dateObj) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function parseDateKey(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        function getTodayKey() {
+            return formatDateKey(new Date());
+        }
+
+        const RANKS = [
+            { minLv: 1, title: 'Pemula Bangkit', avatar: '🌱', quote: 'Keluar dari zona nyaman dimulai dari hari ini.' },
+            { minLv: 2, title: 'Pejuang Konsisten', avatar: '⚡', quote: 'Disiplin mengalahkan rasa malas dan overthinking.' },
+            { minLv: 4, title: 'Ksatria Fokus', avatar: '🛡️', quote: 'Pola tidur terjaga, energi penuh setiap pagi.' },
+            { minLv: 6, title: 'Master Produktivitas', avatar: '🔥', quote: 'Tidak ada lagi tugas tertunda, eksekusi cepat!' },
+            { minLv: 10, title: 'Legenda 2027', avatar: '👑', quote: 'Versi terbaik dirimu telah resmi terbentuk.' }
+        ];
+
+        const COLOR_MAP = {
+            indigo: { bg: 'bg-indigo-500/15', text: 'text-indigo-600 dark:text-indigo-400', border: 'border-indigo-500/30' },
+            emerald: { bg: 'bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-500/30' },
+            amber: { bg: 'bg-amber-500/15', text: 'text-amber-600 dark:text-amber-400', border: 'border-amber-500/30' },
+            rose: { bg: 'bg-rose-500/15', text: 'text-rose-600 dark:text-rose-400', border: 'border-rose-500/30' },
+            purple: { bg: 'bg-purple-500/15', text: 'text-purple-600 dark:text-purple-400', border: 'border-purple-500/30' },
+            blue: { bg: 'bg-blue-500/15', text: 'text-blue-600 dark:text-blue-400', border: 'border-blue-500/30' }
+        };
+
+        // Data Lengkap 24 Minggu Roadmap Lari 6 Bulan: Nol -> Full Marathon (42,2 km)
+        const MARATHON_PLAN_24W = [
+            // FASE 1: FONDASI (Mgg 1-8)
+            { week: 1, phase: 'Fase 1 • Fondasi', dates: '30 Nov – 6 Des', totalKm: '~15–20 mnt/sesi', note: 'Tujuannya hadir dan selesai. Sangat pelan (talk test).', sessions: [
+                { day: 'Selasa', label: 'Lari A: 8 × (1\' lari + 2\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 8 × (1\' lari + 2\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 9 × (1\' lari + 2\' jalan)' }
+            ]},
+            { week: 2, phase: 'Fase 1 • Fondasi', dates: '7 – 13 Des', totalKm: '~25 mnt/sesi', note: 'Awali tiap sesi jalan cepat 5 mnt + dinamis, akhiri jalan 5 mnt.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 7 × (2\' lari + 2\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 7 × (2\' lari + 2\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 8 × (2\' lari + 2\' jalan)' }
+            ]},
+            { week: 3, phase: 'Fase 1 • Fondasi', dates: '14 – 20 Des', totalKm: '~30 mnt/sesi', note: 'Beli sepatu lari khusus (ruang ±1 cm di ujung) sebelum Mgg 3 selesai.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 6 × (3\' lari + 2\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 6 × (3\' lari + 2\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 7 × (3\' lari + 2\' jalan)' }
+            ]},
+            { week: 4, phase: 'Fase 1 • Fondasi', dates: '21 – 27 Des', totalKm: 'Minggu Ringan', note: 'Minggu ringan (cutback): pulihkan otot & sendi.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 × (3\' lari + 2\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 5 × (3\' lari + 2\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 6 × (3\' lari + 2\' jalan)' }
+            ]},
+            { week: 5, phase: 'Fase 1 • Fondasi', dates: '28 Des – 3 Jan', totalKm: '~30–36 mnt', note: 'Jeda jalan dipersingkat menjadi 1 menit.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 × (5\' lari + 1\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 5 × (5\' lari + 1\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 6 × (5\' lari + 1\' jalan)' }
+            ]},
+            { week: 6, phase: 'Fase 1 • Fondasi', dates: '4 – 10 Jan', totalKm: '~32–40 mnt', note: 'Pertahankan napas santai, jangan kejar pace.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 × (7\' lari + 1\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 4 × (7\' lari + 1\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 5 × (7\' lari + 1\' jalan)' }
+            ]},
+            { week: 7, phase: 'Fase 1 • Fondasi', dates: '11 – 17 Jan', totalKm: '~33–44 mnt', note: 'Persiapan menuju tes 30 menit nonstop minggu depan.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 × (10\' lari + 1\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 × (10\' lari + 1\' jalan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: 'Long Run: 4 × (10\' lari + 1\' jalan)' }
+            ]},
+            { week: 8, phase: 'Fase 1 • Fondasi', dates: '18 – 24 Jan', totalKm: 'Gerbang 1', note: 'Minggu Tes Gerbang 1: lari pelan 30 menit nonstop.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 2 × (14\' lari + 1\' jalan)' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 25\' nonstop santai' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Minggu', label: '🚦 TES GERBANG 1: 30\' nonstop' }
+            ]},
+            // FASE 2: MEMBANGUN BASIS (Mgg 9-16)
+            { week: 9, phase: 'Fase 2 • Basis', dates: '25 – 31 Jan', totalKm: '14 km/mgg', note: 'Mulai 4 sesi lari/minggu & hitung kilometer. Boleh selipkan jalan 1\' tiap ±8\'.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 5 km' }
+            ]},
+            { week: 10, phase: 'Fase 2 • Basis', dates: '1 – 7 Feb', totalKm: '16 km/mgg', note: 'Jika masuk Ramadan, geser sesi ke setelah berbuka & kurangi volume 20–30%.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 4 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 6 km' }
+            ]},
+            { week: 11, phase: 'Fase 2 • Basis', dates: '8 – 14 Feb', totalKm: '18 km/mgg', note: 'Jaga konsistensi tidur minimal 7 jam terutama Sabtu malam.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 4 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 8 km' }
+            ]},
+            { week: 12, phase: 'Fase 2 • Basis', dates: '15 – 21 Feb', totalKm: '14 km (Ringan)', note: 'Minggu ringan: volume turun untuk adaptasi jaringan.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 2 km easy' },
+                { day: 'Minggu', label: 'Long Run: 6 km' }
+            ]},
+            { week: 13, phase: 'Fase 2 • Basis', dates: '22 – 28 Feb', totalKm: '20 km/mgg', note: 'Mulai strides (4–6 × 20 dtk cepat rileks) di Kamis. Long run pola 8\' lari / 1\' jalan.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy + Strides' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 10 km (pola 8:1)' }
+            ]},
+            { week: 14, phase: 'Fase 2 • Basis', dates: '1 – 7 Mar', totalKm: '22 km/mgg', note: 'Mulai latih minum & asupan karbo ringan saat long run >75 menit.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy + Strides' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 12 km (pola 8:1)' }
+            ]},
+            { week: 15, phase: 'Fase 2 • Basis', dates: '8 – 14 Mar', totalKm: '24 km/mgg', note: 'Puncak Fase 2 (14 km). Pastikan sepatu & kaos kaki bebas lecet.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy + Strides' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 14 km (pola 8:1)' }
+            ]},
+            { week: 16, phase: 'Fase 2 • Basis', dates: '15 – 21 Mar', totalKm: '18 km + Tes 10K', note: 'Minggu ringan + Tes 10K (Gerbang 2) untuk estimasi waktu FM.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 3 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 2 km easy' },
+                { day: 'Minggu', label: '🚦 TES GERBANG 2: 10K' }
+            ]},
+            // FASE 3: SPESIFIK MARATON (Mgg 17-22)
+            { week: 17, phase: 'Fase 3 • Maraton', dates: '22 – 28 Mar', totalKm: '30 km/mgg', note: 'Tempo ringan = usaha 6/10 (ngomong 3–4 kata), bukan sprint.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 5 km (2 × 5\' tempo ringan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 4 km easy' },
+                { day: 'Minggu', label: 'Long Run: 16 km (pola 8:1)' }
+            ]},
+            { week: 18, phase: 'Fase 3 • Maraton', dates: '29 Mar – 4 Apr', totalKm: '35 km/mgg', note: 'Latih fueling 30–60g karbo/jam + elektrolit saat long run 20 km.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 6 km (2 × 7\' tempo ringan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 4 km easy' },
+                { day: 'Minggu', label: 'Long Run: 20 km (Half Marathon)' }
+            ]},
+            { week: 19, phase: 'Fase 3 • Maraton', dates: '5 – 11 Apr', totalKm: '41 km/mgg', note: 'Long run 24 km: start pagi jam 05:30–06:00 seperti simulasi race.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 6 km easy' },
+                { day: 'Rabu', label: 'Strength A (25 mnt)' },
+                { day: 'Kamis', label: 'Lari B: 6 km (15\' tempo ringan)' },
+                { day: 'Jumat', label: 'Strength B ringan (15–20 mnt)' },
+                { day: 'Sabtu', label: 'Lari C: 5 km easy' },
+                { day: 'Minggu', label: 'Long Run: 24 km (pola 8:1)' }
+            ]},
+            { week: 20, phase: 'Fase 3 • Maraton', dates: '12 – 18 Apr', totalKm: '32 km (Ringan)', note: 'Minggu ringan tanpa tempo. Strength A/B diturunkan jadi 2 set.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 km easy' },
+                { day: 'Rabu', label: 'Strength A (2 set saja)' },
+                { day: 'Kamis', label: 'Lari B: 5 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (2 set saja)' },
+                { day: 'Sabtu', label: 'Lari C: 4 km easy' },
+                { day: 'Minggu', label: 'Long Run: 18 km easy' }
+            ]},
+            { week: 21, phase: 'Fase 3 • Maraton', dates: '19 – 25 Apr', totalKm: '47 km (PUNCAK)', note: 'GLADI RESIK (28–30 km): pakai sepatu, baju, sarapan & gel hari-H.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 6 km easy' },
+                { day: 'Rabu', label: 'Strength A (2 set saja)' },
+                { day: 'Kamis', label: 'Lari B: 6 km easy + Strides' },
+                { day: 'Jumat', label: 'Strength B ringan (2 set saja)' },
+                { day: 'Sabtu', label: 'Lari C: 5 km easy' },
+                { day: 'Minggu', label: '🚦 GERBANG 3: Long Run 30 km' }
+            ]},
+            { week: 22, phase: 'Fase 3 • Maraton', dates: '26 Apr – 2 Mei', totalKm: '36 km/mgg', note: 'Mulai turunkan volume untuk memulihkan kelelahan puncak.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 5 km easy' },
+                { day: 'Rabu', label: 'Strength A (2 set saja)' },
+                { day: 'Kamis', label: 'Lari B: 5 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (2 set saja)' },
+                { day: 'Sabtu', label: 'Lari C: 4 km easy' },
+                { day: 'Minggu', label: 'Long Run: 22 km easy' }
+            ]},
+            // FASE 4: TAPER & RACE WEEK (Mgg 23-24)
+            { week: 23, phase: 'Fase 4 • Taper', dates: '3 – 9 Mei', totalKm: '25 km (Taper)', note: 'Kaki terasa berat atau gelisah saat taper itu normal. Jangan tambah lari.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 km easy' },
+                { day: 'Rabu', label: 'Strength A ringan (2 set)' },
+                { day: 'Kamis', label: 'Lari B: 4 km easy' },
+                { day: 'Jumat', label: 'Strength B ringan (2 set)' },
+                { day: 'Sabtu', label: 'Lari C: 3 km easy' },
+                { day: 'Minggu', label: 'Long Run: 14 km easy' }
+            ]},
+            { week: 24, phase: 'Fase 4 • Race Week', dates: '10 – 16 Mei', totalKm: 'RACE 42,2 KM', note: 'Tanpa strength minggu ini! Jumat libur. Tambah karbo 2 hari sebelum race.', sessions: [
+                { day: 'Selasa', label: 'Lari A: 4 km + 4 strides' },
+                { day: 'Rabu', label: 'Istirahat / Mobilitas ringan' },
+                { day: 'Kamis', label: 'Lari B: 3 km easy' },
+                { day: 'Jumat', label: 'Istirahat total (Tanpa strength)' },
+                { day: 'Sabtu', label: 'Shakeout Run 2 km (15–20\')' },
+                { day: 'Minggu', label: '🏁 RACE DAY: FULL MARATHON 42,2 KM' }
+            ]}
+        ];
+
+        const GRADUATION_GATES = [
+            {
+                id: 'gate1',
+                week: 8,
+                title: 'Gerbang 1 (Minggu 8)',
+                requirement: 'Lari pelan 30 menit nonstop (maks. 1–2 jeda jalan 30 detik)',
+                fallback: 'Jika belum lulus: Ulangi Minggu 7–8 sebelum masuk Fase 2.'
+            },
+            {
+                id: 'gate2',
+                week: 16,
+                title: 'Gerbang 2 (Minggu 16)',
+                requirement: '10 km (boleh pola 8:1) tanpa nyeri yang memburuk',
+                fallback: 'Jika belum lulus: Ubah target menjadi Half Marathon (21K) di race yang sama.'
+            },
+            {
+                id: 'gate3',
+                week: 21,
+                title: 'Gerbang 3 (Minggu 21)',
+                requirement: 'Long run ≥ 28–30 km tanpa nyeri berat',
+                fallback: 'Jika belum lulus: Turun ke Half Marathon, atau geser FM ke race berikutnya.'
+            }
+        ];
+
+        const STRENGTH_A_EXERCISES = [
+            { name: 'Bodyweight Squat', reps: '3 × 12 rep', desc: 'Turun terkontrol, lutut searah jari kaki, jaga punggung netral.' },
+            { name: 'Reverse Lunge / Split Squat', reps: '3 × 8 / kaki', desc: 'Melatih stabilitas satu kaki dan mengurangi beban lutut depan.' },
+            { name: 'Single-Leg Glute Bridge', reps: '3 × 10 / kaki', desc: 'Aktifkan otot bokong (glutes) agar panggul stabil saat lari jauh.' },
+            { name: 'Calf Raise (Jinjit Lutut Lurus)', reps: '3 × 15 rep', desc: 'Perkuat betis & tendon Achilles. Progres ke satu kaki 3 × 10.' },
+            { name: 'Plank', reps: '3 × 30–45 dtk', desc: 'Kencangkan perut & bokong, jangan biarkan pinggang melengkung.' }
+        ];
+
+        const STRENGTH_B_EXERCISES = [
+            { name: 'Hip Hinge / RDL (Tanpa Beban / Ransel)', reps: '3 × 10 rep', desc: 'Dorong pinggul ke belakang, rasakan regangan hamstring.' },
+            { name: 'Side Plank', reps: '3 × 20–30 dtk / sisi', desc: 'Mencegah pinggul turun (hip drop) penyebab nyeri lutut pelari.' },
+            { name: 'Dead Bug', reps: '3 × 8 / sisi', desc: 'Punggung bawah menempel lantai saat lengan & kaki berlawanan turun.' },
+            { name: 'Step-Up (Kursi / Tangga Rendah)', reps: '3 × 8 / kaki', desc: 'Dorong tubuh naik lewat tumit kaki atas secara stabil.' },
+            { name: 'Lateral Band Walk / Clamshell', reps: '2 × 12 rep', desc: 'Perkuat gluteus medius di sisi luar pinggul.' }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. STATE APLIKASI & PERSISTENSI LOCALSTORAGE
+         * ============================================================================
+         */
+        let appState = {
+            habits: [],
+            logs: {},       // logs[dateKey][habitId] = { status: 'done'|'skipped'|'missed', count: number }
+            journals: {},   // journals[dateKey] = { mood: string, note: string, time: string }
+            xp: 0,
+            level: 1,
+            theme: 'dark',
+            soundEnabled: true,
+            nickname: '',
+            marathonStartDate: '2026-11-30',
+            gateStatuses: {} // gateStatuses['gate1'] = 'passed' | 'repeat' | 'downgrade'
+        };
+
+        let uiState = {
+            selectedDate: getTodayKey(),
+            selectedMood: '🔥',
+            formColor: 'indigo',
+            formIcon: '🎯',
+            freqMode: 'everyday',
+            selectedCoachWeek: null,
+            openMenuHabitId: null,
+            deleteConfirmArmed: false,
+            resetConfirmArmed: false,
+            remindedToday: {}
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    appState.habits = Array.isArray(parsed.habits) ? parsed.habits : [];
+                    appState.logs = (parsed.logs && typeof parsed.logs === 'object') ? parsed.logs : {};
+                    appState.journals = (parsed.journals && typeof parsed.journals === 'object') ? parsed.journals : {};
+                    appState.xp = typeof parsed.xp === 'number' ? parsed.xp : 0;
+                    appState.level = typeof parsed.level === 'number' ? parsed.level : 1;
+                    appState.theme = parsed.theme === 'light' ? 'light' : 'dark';
+                    appState.soundEnabled = typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true;
+                    appState.nickname = typeof parsed.nickname === 'string' ? parsed.nickname : '';
+                    appState.marathonStartDate = typeof parsed.marathonStartDate === 'string' ? parsed.marathonStartDate : '2026-11-30';
+                    appState.gateStatuses = (parsed.gateStatuses && typeof parsed.gateStatuses === 'object') ? parsed.gateStatuses : {};
+                }
+            } catch (err) {
+                console.warn('localStorage tidak tersedia atau korup:', err);
+                updateStorageBadge('Mode memori', false);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateStorageBadge('Tersimpan lokal', true);
+            } catch (err) {
+                console.warn('Gagal menyimpan ke localStorage:', err);
+                updateStorageBadge('Penyimpanan penuh', false);
+            }
+        }
+
+        function updateStorageBadge(text, ok) {
+            const badge = document.getElementById('storageStatusBadge');
+            const label = document.getElementById('storageStatusText');
+            if (!badge || !label) return;
+            label.textContent = text;
+            badge.className = ok
+                ? 'px-2.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold flex items-center gap-1.5'
+                : 'px-2.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-400 text-[10px] font-bold flex items-center gap-1.5';
+        }
+
+        /**
+         * ============================================================================
+         * 3. HELPER LOGS, PERHITUNGAN STREAK & XP DARI RIWAYAT
+         * ============================================================================
+         */
+        function getHabitLog(dateKey, habit) {
+            const entry = appState.logs?.[dateKey]?.[habit.id];
+            const target = Math.max(1, Number(habit.target) || 1);
+            if (!entry) {
+                return { status: 'none', count: 0, target };
+            }
+            if (typeof entry === 'string') {
+                return {
+                    status: entry,
+                    count: entry === 'done' ? target : 0,
+                    target
+                };
+            }
+            return {
+                status: entry.status || 'none',
+                count: Number(entry.count) || 0,
+                target
+            };
+        }
+
+        function setHabitLog(dateKey, habitId, status, count) {
+            if (!appState.logs[dateKey]) appState.logs[dateKey] = {};
+            if (status === 'none' && (!count || count <= 0)) {
+                delete appState.logs[dateKey][habitId];
+                if (Object.keys(appState.logs[dateKey]).length === 0) {
+                    delete appState.logs[dateKey];
+                }
+            } else {
+                appState.logs[dateKey][habitId] = { status, count };
+            }
+        }
+
+        function isHabitScheduledOnDate(habit, dateObj) {
+            const dateKey = formatDateKey(dateObj);
+            if (habit.createdAt && dateKey < habit.createdAt) {
+                return false;
+            }
+            const dayIndex = dateObj.getDay();
+            return Array.isArray(habit.days) && habit.days.includes(dayIndex);
+        }
+
+        function calculateHabitStreak(habit) {
+            const todayKey = getTodayKey();
+            const createdKey = habit.createdAt || todayKey;
+            let streak = 0;
+
+            const cursor = parseDateKey(todayKey);
+            const minDate = parseDateKey(createdKey);
+
+            for (let i = 0; i < 730; i++) {
+                const key = formatDateKey(cursor);
+                if (cursor < minDate) break;
+
+                if (!isHabitScheduledOnDate(habit, cursor)) {
+                    cursor.setDate(cursor.getDate() - 1);
+                    continue;
+                }
+
+                const log = getHabitLog(key, habit);
+                if (log.status === 'done') {
+                    streak += 1;
+                } else if (log.status === 'skipped') {
+                    // Skipped tidak menambah dan tidak memutus streak
+                } else if (key === todayKey && log.status === 'none') {
+                    // Hari ini belum dicentang tidak memutus streak
+                } else {
+                    break;
+                }
+
+                cursor.setDate(cursor.getDate() - 1);
+            }
+            return streak;
+        }
+
+        function recalculateXPAndLevel(notifyLevelUp = false) {
+            const oldLevel = appState.level || 1;
+            let doneTotal = 0;
+            let perfectDays = 0;
+
+            const allDateKeys = Object.keys(appState.logs);
+            allDateKeys.forEach(dateKey => {
+                let dayDoneCount = 0;
+
+                appState.habits.forEach(h => {
+                    const log = getHabitLog(dateKey, h);
+                    if (log.status === 'done') {
+                        doneTotal += 1;
+                        dayDoneCount += 1;
+                    }
+                });
+
+                const dObj = parseDateKey(dateKey);
+                const scheduled = appState.habits.filter(h => isHabitScheduledOnDate(h, dObj));
+                if (scheduled.length > 0 && dayDoneCount === scheduled.length) {
+                    perfectDays += 1;
+                }
+            });
+
+            const newXP = (doneTotal * 10) + (perfectDays * 25);
+            const newLevel = Math.floor(newXP / 100) + 1;
+
+            appState.xp = newXP;
+            appState.level = newLevel;
+
+            if (notifyLevelUp && newLevel > oldLevel) {
+                playSound('levelup');
+                triggerHaptic(90);
+                showToast(`🎉 Naik level! Kamu sekarang Level ${newLevel}!`, 'levelup');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 4. AUDIO (TONE.JS DENGAN FALLBACK AMAN) & HAPTIC
+         * ============================================================================
+         */
+        let synth = null;
+
+        async function playSound(type) {
+            if (!appState.soundEnabled) return;
+            if (typeof Tone === 'undefined') return;
+
+            try {
+                if (Tone.context && Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                    synth.volume.value = -8;
+                }
+                const now = Tone.now();
+                if (type === 'complete') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.06);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.12);
+                } else if (type === 'levelup') {
+                    synth.triggerAttackRelease('C5', '16n', now);
+                    synth.triggerAttackRelease('E5', '16n', now + 0.08);
+                    synth.triggerAttackRelease('G5', '16n', now + 0.16);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.24);
+                } else if (type === 'skip' || type === 'tap') {
+                    synth.triggerAttackRelease('A4', '32n', now);
+                } else if (type === 'undo') {
+                    synth.triggerAttackRelease('E4', '16n', now);
+                }
+            } catch (err) {}
+        }
+
+        function triggerHaptic(ms = 30) {
+            try {
+                if (navigator.vibrate) navigator.vibrate(ms);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            appState.soundEnabled = !appState.soundEnabled;
+            saveState();
+            updateSettingsUI();
+            showToast(appState.soundEnabled ? 'Suara efek diaktifkan 🔊' : 'Suara efek dimatikan 🔇');
+        }
+
+        function applyThemeClass() {
+            const html = document.documentElement;
+            const iconSlot = document.getElementById('themeIconSlot');
+            if (appState.theme === 'dark') {
+                html.classList.add('dark');
+                if (iconSlot) iconSlot.textContent = '☀️';
+            } else {
+                html.classList.remove('dark');
+                if (iconSlot) iconSlot.textContent = '🌙';
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyThemeClass();
+            saveState();
+        }
+
+        /**
+         * ============================================================================
+         * 5. TOAST NOTIFICATION (PENGGANTI ALERT / CONFIRM)
+         * ============================================================================
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const bgClass = type === 'success'
+                ? 'bg-emerald-600 text-white'
+                : type === 'levelup'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-600 text-white font-bold'
+                : type === 'warn'
+                ? 'bg-rose-600 text-white'
+                : 'bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900';
+
+            toast.className = `${bgClass} px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-center animate-pop transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * 6. HEADER, SAPAAN & KALENDER MINGGUAN
+         * ============================================================================
+         */
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            const nick = appState.nickname ? `, ${appState.nickname}` : '';
+            let greeting = `Selamat Pagi${nick}!`;
+            if (hour >= 11 && hour < 15) greeting = `Selamat Siang${nick}!`;
+            else if (hour >= 15 && hour < 18) greeting = `Selamat Sore${nick}!`;
+            else if (hour >= 18) greeting = `Selamat Malam${nick}!`;
+            document.getElementById('greetingText').textContent = greeting;
+        }
+
+        function goToToday() {
+            uiState.selectedDate = getTodayKey();
+            renderAll();
+        }
+
+        function renderWeeklyCalendar() {
+            const container = document.getElementById('weeklyCalendar');
+            container.innerHTML = '';
+
+            const todayKey = getTodayKey();
+            const todayObj = parseDateKey(todayKey);
+            const dayOfWeek = todayObj.getDay();
+            const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+            const monday = new Date(todayObj);
+            monday.setDate(todayObj.getDate() + diffToMonday);
+
+            const dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+            for (let i = 0; i < 7; i++) {
+                const dateObj = new Date(monday);
+                dateObj.setDate(monday.getDate() + i);
+                const dateKey = formatDateKey(dateObj);
+                const isSelected = dateKey === uiState.selectedDate;
+                const isToday = dateKey === todayKey;
+                const isFuture = dateKey > todayKey;
+
+                const scheduledHabits = appState.habits.filter(h => isHabitScheduledOnDate(h, dateObj));
+                const doneCount = scheduledHabits.filter(h => getHabitLog(dateKey, h).status === 'done').length;
+
+                let dotClass = 'bg-transparent border border-slate-300/60 dark:border-slate-700';
+                if (scheduledHabits.length > 0 && !isFuture) {
+                    if (doneCount === scheduledHabits.length) {
+                        dotClass = 'bg-emerald-400 border-emerald-400';
+                    } else if (doneCount > 0) {
+                        dotClass = 'bg-amber-400 border-amber-400';
+                    }
+                }
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = isFuture;
+                btn.setAttribute('aria-label', `${dayNames[i]} tanggal ${dateObj.getDate()}${isToday ? ' (Hari ini)' : ''}`);
+
+                if (!isFuture) {
+                    btn.onclick = () => {
+                        uiState.selectedDate = dateKey;
+                        uiState.openMenuHabitId = null;
+                        renderAll();
+                    };
+                }
+
+                btn.className = `flex-1 min-h-[54px] py-1.5 rounded-xl flex flex-col items-center justify-center transition relative ${
+                    isFuture
+                        ? 'opacity-40 cursor-not-allowed bg-slate-100 dark:bg-darkcard/50 text-slate-400 border border-transparent'
+                        : isSelected
+                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/30 font-bold ring-2 ring-indigo-400/60'
+                        : isToday
+                        ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 ring-2 ring-indigo-500 font-bold'
+                        : 'bg-white dark:bg-darkcard text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-darkborder hover:border-indigo-400'
+                }`;
+
+                btn.innerHTML = `
+                    <span class="text-[10px] uppercase tracking-wider opacity-85">${dayNames[i]}</span>
+                    <span class="text-xs sm:text-sm font-mono mt-0.5">${dateObj.getDate()}</span>
+                    <span class="w-1.5 h-1.5 rounded-full mt-1 ${dotClass}"></span>
+                `;
+                container.appendChild(btn);
+            }
+
+            const backBar = document.getElementById('backToTodayBar');
+            if (uiState.selectedDate !== todayKey) {
+                backBar.classList.remove('hidden');
+            } else {
+                backBar.classList.add('hidden');
+            }
+        }
+
+        function renderGamification() {
+            const level = appState.level;
+            const currentLevelXP = appState.xp % 100;
+
+            let currentRank = RANKS[0];
+            for (const r of RANKS) {
+                if (level >= r.minLv) currentRank = r;
+            }
+
+            document.getElementById('avatarContainer').textContent = currentRank.avatar;
+            document.getElementById('rankTitle').textContent = `Lv.${level} • ${currentRank.title}`;
+            document.getElementById('xpText').textContent = `${currentLevelXP} / 100 XP`;
+            document.getElementById('avatarQuote').textContent = `"${currentRank.quote}"`;
+            document.getElementById('xpProgressBar').style.width = `${currentLevelXP}%`;
+        }
+
+        /**
+         * ============================================================================
+         * 7. INTERAKSI KARTU KEBIASAAN (TAP / COUNTER / 3-WAY STATUS / EDIT)
+         * ============================================================================
+         */
+        function handleCardPrimaryTap(habitId) {
+            const habit = appState.habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            const dateKey = uiState.selectedDate;
+            const log = getHabitLog(dateKey, habit);
+            const target = log.target;
+
+            if (target > 1) {
+                if (log.status === 'done') {
+                    setHabitLog(dateKey, habitId, 'none', 0);
+                    playSound('undo');
+                    showToast(`Hitungan "${habit.name}" direset`);
+                } else {
+                    const nextCount = log.count + 1;
+                    if (nextCount >= target) {
+                        setHabitLog(dateKey, habitId, 'done', target);
+                        playSound('complete');
+                        triggerHaptic(40);
+                        showToast(`🎯 Target tercapai! "${habit.name}" (${target}/${target}) selesai!`, 'success');
+                    } else {
+                        setHabitLog(dateKey, habitId, 'none', nextCount);
+                        playSound('tap');
+                        triggerHaptic(20);
+                        showToast(`+1 (${nextCount}/${target}${habit.unit ? ' ' + habit.unit : ''})`);
+                    }
+                }
+            } else {
+                if (log.status === 'done') {
+                    setHabitLog(dateKey, habitId, 'none', 0);
+                    playSound('undo');
+                } else {
+                    setHabitLog(dateKey, habitId, 'done', 1);
+                    playSound('complete');
+                    triggerHaptic(35);
+                    showToast(`+10 XP! "${habit.name}" selesai! 🔥`, 'success');
+                }
+            }
+
+            uiState.openMenuHabitId = null;
+            recalculateXPAndLevel(true);
+            saveState();
+            renderAll();
+        }
+
+        function setHabitExplicitStatus(habitId, status) {
+            const habit = appState.habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            const dateKey = uiState.selectedDate;
+            const target = Math.max(1, Number(habit.target) || 1);
+
+            if (status === 'done') {
+                setHabitLog(dateKey, habitId, 'done', target);
+                playSound('complete');
+                triggerHaptic(35);
+                showToast(`Ditandai Selesai! 🔥`, 'success');
+            } else if (status === 'skipped') {
+                setHabitLog(dateKey, habitId, 'skipped', 0);
+                playSound('skip');
+                triggerHaptic(20);
+                showToast('❄️ Hari ini di-Skip. Streak tetap aman!');
+            } else if (status === 'missed') {
+                setHabitLog(dateKey, habitId, 'missed', 0);
+                playSound('undo');
+                showToast('Ditandai Missed. Tulis alasannya di Jurnal 📓', 'warn');
+            } else {
+                setHabitLog(dateKey, habitId, 'none', 0);
+                playSound('undo');
+            }
+
+            uiState.openMenuHabitId = null;
+            recalculateXPAndLevel(true);
+            saveState();
+            renderAll();
+
+            if (status === 'missed') {
+                switchTab('journal');
+                const noteInput = document.getElementById('journalNoteInput');
+                if (noteInput) {
+                    if (!noteInput.value.trim()) {
+                        noteInput.value = `Alasan terlewat (${habit.name}): `;
+                    }
+                    noteInput.focus();
+                }
+            }
+        }
+
+        function toggleHabitMenu(habitId, event) {
+            if (event) event.stopPropagation();
+            uiState.openMenuHabitId = uiState.openMenuHabitId === habitId ? null : habitId;
+            renderTodayView();
+        }
+
+        /**
+         * ============================================================================
+         * 8. RENDER TODAY VIEW
+         * ============================================================================
+         */
+        function renderTodayView() {
+            const todayKey = getTodayKey();
+            const selectedDateObj = parseDateKey(uiState.selectedDate);
+            const habitsToday = appState.habits.filter(h => isHabitScheduledOnDate(h, selectedDateObj));
+
+            const options = { weekday: 'long', day: 'numeric', month: 'short' };
+            const dateFormatted = uiState.selectedDate === todayKey
+                ? `Hari Ini • ${selectedDateObj.toLocaleDateString('id-ID', options)}`
+                : selectedDateObj.toLocaleDateString('id-ID', options);
+            document.getElementById('selectedDateLabel').textContent = dateFormatted;
+
+            const total = habitsToday.length;
+            const completed = habitsToday.filter(h => getHabitLog(uiState.selectedDate, h).status === 'done').length;
+            const skipped = habitsToday.filter(h => getHabitLog(uiState.selectedDate, h).status === 'skipped').length;
+            const effectiveTotal = Math.max(1, total - skipped);
+            const percent = total === 0 ? 0 : Math.min(100, Math.round((completed / effectiveTotal) * 100));
+
+            document.getElementById('progressTitle').textContent = `${completed} dari ${total} Selesai`;
+            document.getElementById('dailyProgressPercent').textContent = `${percent}%`;
+
+            const circle = document.getElementById('dailyProgressCircle');
+            const circumference = 201.06;
+            circle.style.strokeDashoffset = circumference - (percent / 100) * circumference;
+
+            const subEl = document.getElementById('progressSubtitle');
+            if (appState.habits.length === 0) subEl.textContent = 'Buat kebiasaan pertama untuk mulai melacak.';
+            else if (total === 0) subEl.textContent = 'Tidak ada jadwal kebiasaan pada tanggal ini.';
+            else if (percent === 100) subEl.textContent = 'Hari sempurna (+25 XP bonus)! Semua tuntas! 🎉';
+            else if (percent >= 50) subEl.textContent = 'Setengah jalan terlewati! Selesaikan sisanya!';
+            else subEl.textContent = 'Jangan ditunda! Mulai dari yang paling mudah.';
+
+            const bestStreak = appState.habits.reduce((max, h) => Math.max(max, calculateHabitStreak(h)), 0);
+            document.getElementById('globalBestStreak').textContent = bestStreak;
+
+            const container = document.getElementById('habitListsContainer');
+            const emptyState = document.getElementById('emptyState');
+
+            if (appState.habits.length === 0) {
+                container.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            if (habitsToday.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 px-4 bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl">
+                        <p class="text-2xl mb-2">🌴</p>
+                        <p class="text-xs font-bold">Hari Istirahat / Tidak Ada Jadwal</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Kebiasaan yang terjadwal di hari lain tetap aman streak-nya.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const groups = [
+                { key: 'Pagi', label: '🌅 Pagi Hari' },
+                { key: 'Siang', label: '☀️ Siang Hari' },
+                { key: 'Malam', label: '🌙 Malam Hari' }
+            ];
+
+            container.innerHTML = '';
+
+            groups.forEach(group => {
+                const groupHabits = habitsToday.filter(h => (h.timeOfDay || 'Pagi') === group.key);
+                if (groupHabits.length === 0) return;
+
+                const section = document.createElement('div');
+                section.className = 'space-y-2.5';
+                const doneInGroup = groupHabits.filter(h => getHabitLog(uiState.selectedDate, h).status === 'done').length;
+
+                section.innerHTML = `
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">${group.label}</h3>
+                        <span class="text-[11px] font-mono text-slate-400">${doneInGroup}/${groupHabits.length}</span>
+                    </div>
+                `;
+
+                const cardsWrapper = document.createElement('div');
+                cardsWrapper.className = 'space-y-2.5';
+
+                groupHabits.forEach(habit => {
+                    const log = getHabitLog(uiState.selectedDate, habit);
+                    const isDone = log.status === 'done';
+                    const isSkipped = log.status === 'skipped';
+                    const isMissed = log.status === 'missed';
+                    const streak = calculateHabitStreak(habit);
+                    const colorTheme = COLOR_MAP[habit.color] || COLOR_MAP.indigo;
+                    const isCounter = log.target > 1;
+                    const isMenuOpen = uiState.openMenuHabitId === habit.id;
+
+                    const safeName = escapeHTML(habit.name);
+                    const safeIcon = escapeHTML(habit.icon || '🎯');
+                    const safeUnit = escapeHTML(habit.unit || '');
+                    const safeReminder = escapeHTML(habit.reminder || '07:00');
+
+                    const card = document.createElement('div');
+                    card.className = `relative rounded-2xl border p-3 transition-all duration-200 ${
+                        isDone
+                            ? 'bg-emerald-500/10 border-emerald-500/35'
+                            : isSkipped
+                            ? 'bg-sky-500/10 border-sky-500/30 opacity-85'
+                            : isMissed
+                            ? 'bg-rose-500/10 border-rose-500/30 opacity-85'
+                            : `bg-white dark:bg-darkcard ${colorTheme.border} hover:shadow-md`
+                    }`;
+
+                    const counterBadge = isCounter
+                        ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-mono font-bold text-[10px]">${log.count}/${log.target}${safeUnit ? ' ' + safeUnit : ''}</span>`
+                        : '';
+
+                    const statusBadge = isSkipped
+                        ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-600 dark:text-sky-300 font-bold text-[10px]">❄️ Skipped</span>`
+                        : isMissed
+                        ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-600 dark:text-rose-300 font-bold text-[10px]">⚠️ Missed</span>`
+                        : '';
+
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2.5">
+                            <button type="button" onclick="handleCardPrimaryTap('${habit.id}')" class="flex-1 min-w-0 min-h-[48px] flex items-center gap-3 text-left">
+                                <div class="w-11 h-11 rounded-xl ${colorTheme.bg} flex items-center justify-center text-xl shrink-0">
+                                    ${safeIcon}
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm font-bold leading-snug break-words ${isDone ? 'line-through text-slate-500 dark:text-slate-400' : ''}">
+                                        ${safeName}
+                                    </h4>
+                                    <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                                        <span class="font-mono">⏰ ${safeReminder}</span>
+                                        <span class="font-bold text-orange-500">🔥 ${streak}d</span>
+                                        ${counterBadge}
+                                        ${statusBadge}
+                                    </div>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="toggleHabitMenu('${habit.id}', event)" aria-label="Opsi status dan edit" class="min-w-[44px] min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center font-bold text-base shrink-0">
+                                ⋯
+                            </button>
+
+                            <button type="button" onclick="handleCardPrimaryTap('${habit.id}')" aria-label="${isDone ? 'Batalkan selesai' : 'Tandai selesai'}" class="min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center border-2 font-extrabold text-sm transition shrink-0 ${
+                                isDone
+                                    ? 'bg-emerald-500 border-emerald-500 text-white shadow-md shadow-emerald-500/25'
+                                    : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:border-indigo-500'
+                            }">
+                                ${isDone ? '✓' : isCounter ? '+1' : ''}
+                            </button>
+                        </div>
+
+                        ${isMenuOpen ? `
+                            <div class="mt-3 pt-2.5 border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 gap-1.5 animate-pop">
+                                <button type="button" onclick="setHabitExplicitStatus('${habit.id}', 'done')" class="min-h-[44px] py-1.5 px-2 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-500/25">
+                                    ✅ Done
+                                </button>
+                                <button type="button" onclick="setHabitExplicitStatus('${habit.id}', 'skipped')" class="min-h-[44px] py-1.5 px-2 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[11px] font-bold hover:bg-sky-500/25">
+                                    ❄️ Skip
+                                </button>
+                                <button type="button" onclick="setHabitExplicitStatus('${habit.id}', 'missed')" class="min-h-[44px] py-1.5 px-2 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 text-[11px] font-bold hover:bg-rose-500/25">
+                                    ⚠️ Missed
+                                </button>
+                                <button type="button" onclick="openEditModal('${habit.id}')" class="min-h-[44px] py-1.5 px-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:bg-slate-300/70">
+                                    ✏️ Edit
+                                </button>
+                            </div>
+                        ` : ''}
+                    `;
+                    cardsWrapper.appendChild(card);
+                });
+
+                section.appendChild(cardsWrapper);
+                container.appendChild(section);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 9. STATISTIK: 30 HARI, GRAFIK 7 HARI & HEATMAP 13 MINGGU
+         * ============================================================================
+         */
+        function renderStatsView() {
+            const todayKey = getTodayKey();
+            const todayObj = parseDateKey(todayKey);
+
+            let totalDone30 = 0;
+            let totalScheduled30 = 0;
+
+            for (let i = 0; i < 30; i++) {
+                const d = new Date(todayObj);
+                d.setDate(todayObj.getDate() - i);
+                const k = formatDateKey(d);
+                const scheduled = appState.habits.filter(h => isHabitScheduledOnDate(h, d));
+                scheduled.forEach(h => {
+                    const st = getHabitLog(k, h).status;
+                    if (st !== 'skipped') {
+                        totalScheduled30 += 1;
+                        if (st === 'done') totalDone30 += 1;
+                    }
+                });
+            }
+
+            const rate30 = totalScheduled30 === 0 ? 0 : Math.round((totalDone30 / totalScheduled30) * 100);
+            const bestStreak = appState.habits.reduce((max, h) => Math.max(max, calculateHabitStreak(h)), 0);
+
+            document.getElementById('statCompletionRate').textContent = `${rate30}%`;
+            document.getElementById('statBestStreak').textContent = `${bestStreak}d`;
+            document.getElementById('statTotalXP').textContent = appState.xp;
+
+            // Grafik Batang 7 Hari Terakhir
+            const barChartEl = document.getElementById('weeklyBarChart');
+            barChartEl.innerHTML = '';
+            const shortDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(todayObj);
+                d.setDate(todayObj.getDate() - i);
+                const k = formatDateKey(d);
+                const scheduled = appState.habits.filter(h => isHabitScheduledOnDate(h, d));
+                const done = scheduled.filter(h => getHabitLog(k, h).status === 'done').length;
+                const pct = scheduled.length === 0 ? 0 : Math.round((done / scheduled.length) * 100);
+
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center gap-1 h-full justify-end';
+                col.innerHTML = `
+                    <span class="text-[9px] font-mono text-slate-500">${pct}%</span>
+                    <div class="w-full max-w-[26px] h-16 bg-slate-100 dark:bg-slate-800 rounded-lg flex items-end overflow-hidden">
+                        <div class="w-full bg-indigo-500 rounded-t-md transition-all duration-300" style="height: ${pct}%"></div>
+                    </div>
+                    <span class="text-[10px] font-bold ${k === todayKey ? 'text-indigo-500' : 'text-slate-400'}">${shortDays[d.getDay()]}</span>
+                `;
+                barChartEl.appendChild(col);
+            }
+
+            // Heatmap 13 Minggu (Kolom = Minggu, Baris = Sen-Min)
+            const heatmapGrid = document.getElementById('heatmapGrid');
+            heatmapGrid.innerHTML = '';
+
+            const dow = todayObj.getDay();
+            const diffMon = dow === 0 ? -6 : 1 - dow;
+            const currentMonday = new Date(todayObj);
+            currentMonday.setDate(todayObj.getDate() + diffMon);
+
+            const startMonday = new Date(currentMonday);
+            startMonday.setDate(currentMonday.getDate() - (12 * 7));
+
+            for (let cellIdx = 0; cellIdx < 13 * 7; cellIdx++) {
+                const d = new Date(startMonday);
+                d.setDate(startMonday.getDate() + cellIdx);
+                const k = formatDateKey(d);
+                const isFuture = k > todayKey;
+
+                const cell = document.createElement('div');
+                let cellStyle = 'bg-slate-200 dark:bg-slate-800';
+                let titleText = `${k}: Tanpa target`;
+
+                if (isFuture) {
+                    cellStyle = 'bg-transparent border border-slate-200/40 dark:border-slate-800/40';
+                    titleText = `${k}: Mendatang`;
+                } else {
+                    const scheduled = appState.habits.filter(h => isHabitScheduledOnDate(h, d));
+                    if (scheduled.length > 0) {
+                        const done = scheduled.filter(h => getHabitLog(k, h).status === 'done').length;
+                        const skipped = scheduled.filter(h => getHabitLog(k, h).status === 'skipped').length;
+                        const activeTarget = scheduled.length - skipped;
+
+                        if (activeTarget > 0 && done === 0) {
+                            cellStyle = 'bg-rose-500/25 border border-rose-500/40';
+                            titleText = `${k}: Bolong (0/${scheduled.length})`;
+                        } else if (activeTarget === 0) {
+                            cellStyle = 'bg-sky-500/25';
+                            titleText = `${k}: Semua di-Skip`;
+                        } else {
+                            const ratio = done / activeTarget;
+                            if (ratio < 0.5) cellStyle = 'bg-emerald-300 dark:bg-emerald-900';
+                            else if (ratio < 1) cellStyle = 'bg-emerald-400 dark:bg-emerald-700';
+                            else cellStyle = 'bg-emerald-500';
+                            titleText = `${k}: ${done}/${scheduled.length} selesai`;
+                        }
+                    }
+                }
+
+                cell.className = `w-3.5 h-3.5 rounded-[3px] ${cellStyle} transition`;
+                cell.title = titleText;
+                heatmapGrid.appendChild(cell);
+            }
+
+            // Rincian Per Kebiasaan (30 Hari + Streak)
+            const breakdownEl = document.getElementById('habitStatsBreakdown');
+            breakdownEl.innerHTML = '';
+
+            if (appState.habits.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-3">Belum ada kebiasaan untuk dianalisis.</p>`;
+                return;
+            }
+
+            appState.habits.forEach(h => {
+                let hDone = 0;
+                let hTotal = 0;
+                for (let i = 0; i < 30; i++) {
+                    const d = new Date(todayObj);
+                    d.setDate(todayObj.getDate() - i);
+                    if (isHabitScheduledOnDate(h, d)) {
+                        const st = getHabitLog(formatDateKey(d), h).status;
+                        if (st !== 'skipped') {
+                            hTotal += 1;
+                            if (st === 'done') hDone += 1;
+                        }
+                    }
+                }
+                const hPct = hTotal === 0 ? 0 : Math.round((hDone / hTotal) * 100);
+                const streak = calculateHabitStreak(h);
+
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-lg shrink-0">${escapeHTML(h.icon || '🎯')}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold truncate">${escapeHTML(h.name)}</p>
+                            <p class="text-[10px] text-slate-500">30 hari: <b>${hPct}%</b> (${hDone}/${hTotal})</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs font-extrabold text-orange-500 font-mono">🔥 ${streak}d</span>
+                        <button type="button" onclick="openEditModal('${h.id}')" class="min-w-[36px] min-h-[36px] rounded-lg bg-slate-200/70 dark:bg-slate-800 text-xs font-bold">
+                            ✏️
+                        </button>
+                    </div>
+                `;
+                breakdownEl.appendChild(row);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 10. JURNAL & MOOD TRACKER
+         * ============================================================================
+         */
+        function selectMood(mood) {
+            uiState.selectedMood = mood;
+            document.querySelectorAll('.mood-btn').forEach(btn => {
+                if (btn.dataset.mood === mood) {
+                    btn.classList.add('bg-indigo-500/15', 'border-indigo-500', 'ring-2', 'ring-indigo-500/40');
+                } else {
+                    btn.classList.remove('bg-indigo-500/15', 'border-indigo-500', 'ring-2', 'ring-indigo-500/40');
+                }
+            });
+        }
+
+        function saveJournal() {
+            const note = document.getElementById('journalNoteInput').value.trim();
+            if (!note) {
+                showToast('Tulis catatan singkat dulu sebelum menyimpan!');
+                return;
+            }
+
+            const now = new Date();
+            appState.journals[uiState.selectedDate] = {
+                mood: uiState.selectedMood,
+                note: note,
+                time: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+            };
+
+            saveState();
+            playSound('complete');
+            showToast('Catatan tersimpan! ✍️', 'success');
+            renderJournalView();
+        }
+
+        function renderJournalView() {
+            const todayKey = getTodayKey();
+            document.getElementById('journalDateLabel').textContent = uiState.selectedDate === todayKey ? 'Hari Ini' : uiState.selectedDate;
+            const existing = appState.journals[uiState.selectedDate];
+            document.getElementById('journalNoteInput').value = existing ? existing.note : '';
+            selectMood(existing ? existing.mood : '🔥');
+
+            const historyEl = document.getElementById('journalHistoryList');
+            historyEl.innerHTML = '';
+
+            const keys = Object.keys(appState.journals).sort().reverse();
+            if (keys.length === 0) {
+                historyEl.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Belum ada catatan refleksi.</p>`;
+                return;
+            }
+
+            keys.forEach(k => {
+                const entry = appState.journals[k];
+                const card = document.createElement('div');
+                card.className = 'bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder p-3.5 rounded-2xl space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-500 font-mono">${k === todayKey ? 'Hari Ini' : escapeHTML(k)} • ${escapeHTML(entry.time || '')}</span>
+                        <span class="text-lg">${escapeHTML(entry.mood || '🔥')}</span>
+                    </div>
+                    <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHTML(entry.note)}</p>
+                `;
+                historyEl.appendChild(card);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 11. MODAL TAMBAH / EDIT KEBIASAAN & PAKET RESET
+         * ============================================================================
+         */
+        function setFrequencyMode(mode) {
+            uiState.freqMode = mode;
+            const everyBtn = document.getElementById('freqEverydayBtn');
+            const customBtn = document.getElementById('freqCustomBtn');
+            const daysWrap = document.getElementById('customDaysWrapper');
+
+            if (mode === 'everyday') {
+                everyBtn.className = 'min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+                customBtn.className = 'min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+                daysWrap.classList.add('hidden');
+            } else {
+                customBtn.className = 'min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-indigo-600 text-white transition';
+                everyBtn.className = 'min-h-[44px] py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition';
+                daysWrap.classList.remove('hidden');
+            }
+        }
+
+        function setDayChips(daysArray) {
+            document.querySelectorAll('.day-toggle').forEach(btn => {
+                const d = parseInt(btn.dataset.day, 10);
+                if (daysArray.includes(d)) {
+                    btn.classList.add('bg-indigo-600', 'text-white');
+                    btn.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-500');
+                } else {
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-500');
+                }
+            });
+        }
+
+        document.querySelectorAll('.day-toggle').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('bg-indigo-600');
+                btn.classList.toggle('text-white');
+                btn.classList.toggle('bg-slate-200');
+                btn.classList.toggle('dark:bg-slate-800');
+                btn.classList.toggle('text-slate-500');
+            });
+        });
+
+        function openAddModal() {
+            uiState.deleteConfirmArmed = false;
+            document.getElementById('editingHabitId').value = '';
+            document.getElementById('habitModalTitle').textContent = 'Target Kebiasaan Baru';
+            document.getElementById('habitModalSubtitle').textContent = 'Klik template langsung tambah, atau isi 3 langkah di bawah';
+            document.getElementById('templateSection').classList.remove('hidden');
+            document.getElementById('deleteHabitInModalBtn').classList.add('hidden');
+            document.getElementById('habitSubmitBtn').textContent = 'Mulai Tantangan Ini';
+
+            document.getElementById('habitForm').reset();
+            document.getElementById('habitReminderTime').value = '07:00';
+            document.getElementById('habitTimeOfDay').value = 'Pagi';
+            document.getElementById('habitTargetInput').value = 1;
+            document.getElementById('habitUnitInput').value = '';
+            document.getElementById('advancedHabitSettings').open = false;
+
+            setFrequencyMode('everyday');
+            setDayChips([0, 1, 2, 3, 4, 5, 6]);
+            selectColor('indigo');
+            selectIcon('🎯');
+
+            document.getElementById('addHabitModal').classList.remove('hidden');
+        }
+
+        function openEditModal(habitId) {
+            const habit = appState.habits.find(h => h.id === habitId);
+            if (!habit) return;
+
+            uiState.openMenuHabitId = null;
+            uiState.deleteConfirmArmed = false;
+
+            document.getElementById('editingHabitId').value = habit.id;
+            document.getElementById('habitModalTitle').textContent = 'Edit Kebiasaan';
+            document.getElementById('habitModalSubtitle').textContent = 'Ubah target, jadwal, atau pengingat';
+            document.getElementById('templateSection').classList.add('hidden');
+
+            const delBtn = document.getElementById('deleteHabitInModalBtn');
+            delBtn.classList.remove('hidden');
+            delBtn.textContent = '🗑️ Hapus Kebiasaan Ini';
+            document.getElementById('habitSubmitBtn').textContent = 'Simpan Perubahan';
+
+            document.getElementById('habitNameInput').value = habit.name;
+            document.getElementById('habitReminderTime').value = habit.reminder || '07:00';
+            document.getElementById('habitTimeOfDay').value = habit.timeOfDay || 'Pagi';
+            document.getElementById('habitTargetInput').value = habit.target || 1;
+            document.getElementById('habitUnitInput').value = habit.unit || '';
+            document.getElementById('advancedHabitSettings').open = (habit.target > 1);
+
+            const isEveryday = habit.days && habit.days.length === 7;
+            setFrequencyMode(isEveryday ? 'everyday' : 'custom');
+            setDayChips(habit.days || [0, 1, 2, 3, 4, 5, 6]);
+            selectColor(habit.color || 'indigo');
+            selectIcon(habit.icon || '🎯');
+
+            document.getElementById('addHabitModal').classList.remove('hidden');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addHabitModal').classList.add('hidden');
+        }
+
+        function quickAddTemplate(name, timeOfDay, reminder, color, icon, target = 1, unit = '') {
+            const newHabit = {
+                id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                name,
+                timeOfDay,
+                reminder,
+                color,
+                icon,
+                days: [0, 1, 2, 3, 4, 5, 6],
+                target,
+                unit,
+                createdAt: getTodayKey()
+            };
+            appState.habits.push(newHabit);
+            saveState();
+            closeAddModal();
+            playSound('complete');
+            triggerHaptic(35);
+            showToast(`"${name}" ditambahkan! 🚀`, 'success');
+            renderAll();
+        }
+
+        function applyResetPack() {
+            const todayKey = getTodayKey();
+            const pack = [
+                { name: 'Bangun sebelum 07:00', timeOfDay: 'Pagi', reminder: '06:45', color: 'amber', icon: '⏰', days: [0, 1, 2, 3, 4, 5, 6], target: 1, unit: '' },
+                { name: 'Olahraga 15 menit', timeOfDay: 'Pagi', reminder: '07:15', color: 'emerald', icon: '💪', days: [0, 1, 2, 3, 4, 5, 6], target: 1, unit: 'sesi' },
+                { name: 'Tanpa minuman manis', timeOfDay: 'Siang', reminder: '12:30', color: 'blue', icon: '🚫', days: [0, 1, 2, 3, 4, 5, 6], target: 1, unit: '' },
+                { name: 'Balas chat penting (zero overthink)', timeOfDay: 'Siang', reminder: '14:00', color: 'indigo', icon: '⚡', days: [1, 2, 3, 4, 5], target: 1, unit: '' },
+                { name: 'Kerjakan 1 tugas tertunda', timeOfDay: 'Malam', reminder: '19:30', color: 'rose', icon: '🎯', days: [0, 1, 2, 3, 4, 5, 6], target: 1, unit: 'tugas' },
+                { name: 'Tidur sebelum tengah malam (target 23:30)', timeOfDay: 'Malam', reminder: '23:00', color: 'purple', icon: '🌙', days: [0, 1, 2, 3, 4, 5, 6], target: 1, unit: '' }
+            ];
+
+            let added = 0;
+            pack.forEach((item, idx) => {
+                const exists = appState.habits.some(h => h.name.toLowerCase() === item.name.toLowerCase());
+                if (!exists) {
+                    appState.habits.push({
+                        id: `h_reset_${Date.now()}_${idx}`,
+                        ...item,
+                        createdAt: todayKey
+                    });
+                    added++;
+                }
+            });
+
+            saveState();
+            playSound('levelup');
+            triggerHaptic(50);
+            showToast(added > 0 ? `⚡ ${added} kebiasaan Paket Reset ditambahkan!` : 'Semua kebiasaan Paket Reset sudah ada!', 'success');
+            renderAll();
+        }
+
+        function selectColor(color) {
+            uiState.formColor = color;
+            document.querySelectorAll('.color-dot').forEach(dot => {
+                if (dot.dataset.color === color) {
+                    dot.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                } else {
+                    dot.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500');
+                }
+            });
+        }
+
+        function selectIcon(icon) {
+            uiState.formIcon = icon;
+            document.querySelectorAll('.icon-btn').forEach(btn => {
+                if (btn.textContent.trim() === icon) {
+                    btn.classList.add('bg-indigo-500/20', 'border', 'border-indigo-500');
+                } else {
+                    btn.classList.remove('bg-indigo-500/20', 'border', 'border-indigo-500');
+                }
+            });
+        }
+
+        function handleSaveHabit(e) {
+            e.preventDefault();
+            const editingId = document.getElementById('editingHabitId').value;
+            const name = document.getElementById('habitNameInput').value.trim();
+            if (!name) return;
+
+            const timeOfDay = document.getElementById('habitTimeOfDay').value;
+            const reminder = document.getElementById('habitReminderTime').value || '07:00';
+            const target = Math.max(1, Math.min(100, parseInt(document.getElementById('habitTargetInput').value, 10) || 1));
+            const unit = document.getElementById('habitUnitInput').value.trim();
+
+            let days = [0, 1, 2, 3, 4, 5, 6];
+            if (uiState.freqMode === 'custom') {
+                days = [];
+                document.querySelectorAll('.day-toggle').forEach(btn => {
+                    if (btn.classList.contains('bg-indigo-600')) {
+                        days.push(parseInt(btn.dataset.day, 10));
+                    }
+                });
+                if (days.length === 0) {
+                    showToast('Pilih minimal 1 hari pelaksanaan!', 'warn');
+                    return;
+                }
+            }
+
+            if (editingId) {
+                const existing = appState.habits.find(h => h.id === editingId);
+                if (existing) {
+                    existing.name = name;
+                    existing.timeOfDay = timeOfDay;
+                    existing.reminder = reminder;
+                    existing.days = days;
+                    existing.color = uiState.formColor;
+                    existing.icon = uiState.formIcon;
+                    existing.target = target;
+                    existing.unit = unit;
+                }
+                showToast(`Kebiasaan "${name}" diperbarui!`, 'success');
+            } else {
+                appState.habits.push({
+                    id: 'h_' + Date.now(),
+                    name,
+                    timeOfDay,
+                    reminder,
+                    color: uiState.formColor,
+                    icon: uiState.formIcon,
+                    days,
+                    target,
+                    unit,
+                    createdAt: getTodayKey()
+                });
+                showToast(`Target "${name}" ditambahkan! 🚀`, 'success');
+            }
+
+            recalculateXPAndLevel(false);
+            saveState();
+            closeAddModal();
+            playSound('complete');
+            renderAll();
+        }
+
+        function handleDeleteHabitConfirm() {
+            const editingId = document.getElementById('editingHabitId').value;
+            if (!editingId) return;
+
+            const btn = document.getElementById('deleteHabitInModalBtn');
+            if (!uiState.deleteConfirmArmed) {
+                uiState.deleteConfirmArmed = true;
+                btn.textContent = '⚠️ Ketuk sekali lagi untuk konfirmasi hapus';
+                return;
+            }
+
+            appState.habits = appState.habits.filter(h => h.id !== editingId);
+            Object.keys(appState.logs).forEach(dk => {
+                if (appState.logs[dk] && appState.logs[dk][editingId]) {
+                    delete appState.logs[dk][editingId];
+                }
+            });
+
+            recalculateXPAndLevel(false);
+            saveState();
+            closeAddModal();
+            playSound('undo');
+            showToast('Kebiasaan berhasil dihapus');
+            renderAll();
+        }
+
+        /**
+         * ============================================================================
+         * 12. COACH VIEW: ROADMAP 6 BULAN FM (24 MINGGU), GERBANG & STRENGTH A/B
+         * ============================================================================
+         */
+        let timerInterval = null;
+        let timerSeconds = 45;
+        let timerRunning = false;
+
+        function switchCoachSubTab(sub) {
+            ['plan', 'strength', 'guide'].forEach(tab => {
+                const el = document.getElementById(`coach-${tab}`);
+                const btn = document.getElementById(`subtab-${tab}`);
+                if (!el || !btn) return;
+                if (tab === sub) {
+                    el.classList.remove('hidden');
+                    btn.className = 'min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-extrabold bg-indigo-600 text-white shadow-sm transition';
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = 'min-h-[44px] py-2 px-2 rounded-xl text-[11px] font-bold text-slate-600 dark:text-slate-400 transition';
+                }
+            });
+        }
+
+        function getComputedMarathonWeek() {
+            const startKey = appState.marathonStartDate || '2026-11-30';
+            const startObj = parseDateKey(startKey);
+            const todayObj = parseDateKey(getTodayKey());
+            const diffDays = Math.floor((todayObj - startObj) / (1000 * 60 * 60 * 24));
+            if (diffDays < 0) return 1;
+            const weekNum = Math.floor(diffDays / 7) + 1;
+            return Math.max(1, Math.min(24, weekNum));
+        }
+
+        function updateMarathonStartDate(dateVal) {
+            if (!dateVal) return;
+            appState.marathonStartDate = dateVal;
+            uiState.selectedCoachWeek = getComputedMarathonWeek();
+            saveState();
+            renderCoachView();
+            showToast(`Tanggal mulai program diatur ke ${dateVal}`);
+        }
+
+        function selectCoachWeek(weekVal) {
+            uiState.selectedCoachWeek = Math.max(1, Math.min(24, parseInt(weekVal, 10) || 1));
+            renderCoachView();
+        }
+
+        function setGateStatus(gateId, status) {
+            if (appState.gateStatuses[gateId] === status) {
+                delete appState.gateStatuses[gateId];
+            } else {
+                appState.gateStatuses[gateId] = status;
+            }
+            saveState();
+            playSound(status === 'passed' ? 'complete' : 'skip');
+            renderCoachView();
+
+            const labels = {
+                passed: '🎉 Selamat! Gerbang lulus, lanjut ke fase berikutnya!',
+                repeat: '🔄 Bijak! Ulangi minggu ini sampai tubuh benar-benar siap.',
+                downgrade: '🎯 Target disesuaikan ke Half Marathon (21K). Finish sehat nomor satu!'
+            };
+            if (labels[status]) showToast(labels[status], status === 'passed' ? 'success' : 'info');
+        }
+
+        function syncWeekHabitsToTracker(weekNum) {
+            const plan = MARATHON_PLAN_24W.find(w => w.week === weekNum) || MARATHON_PLAN_24W[0];
+            const todayKey = getTodayKey();
+            const runDays = weekNum <= 8 ? [2, 4, 0] : [2, 4, 6, 0];
+            const longSession = plan.sessions.find(s => s.day === 'Minggu')?.label || '';
+            const habitTitle = `Lari Plan Mgg ${weekNum} (${longSession.replace('Long Run: ', '')})`;
+
+            const existingRun = appState.habits.find(h => h.isMarathonRun);
+            if (existingRun) {
+                existingRun.name = habitTitle;
+                existingRun.days = runDays;
+                showToast(`Habit lari diperbarui ke Minggu ${weekNum}! 🏃`, 'success');
+            } else {
+                appState.habits.push({
+                    id: 'h_fm_run_' + Date.now(),
+                    name: habitTitle,
+                    timeOfDay: 'Pagi',
+                    reminder: '06:00',
+                    color: 'emerald',
+                    icon: '🏃',
+                    days: runDays,
+                    target: 1,
+                    unit: 'sesi',
+                    isMarathonRun: true,
+                    createdAt: todayKey
+                });
+                showToast(`Jadwal lari Minggu ${weekNum} ditambahkan ke Habit Pagi! 🏃`, 'success');
+            }
+
+            saveState();
+            playSound('complete');
+            renderAll();
+        }
+
+        function addStrengthHabitsQuick() {
+            const todayKey = getTodayKey();
+            const items = [
+                { idKey: 'isStrengthA', name: 'Strength A Pelari (Rabu • 25 mnt)', days: [3], reminder: '17:30', icon: '💪', color: 'indigo' },
+                { idKey: 'isStrengthB', name: 'Strength B Ringan Pelari (Jumat • 15 mnt)', days: [5], reminder: '17:30', icon: '🦵', color: 'emerald' }
+            ];
+
+            let added = 0;
+            items.forEach((item, i) => {
+                if (!appState.habits.some(h => h[item.idKey])) {
+                    appState.habits.push({
+                        id: `h_str_${Date.now()}_${i}`,
+                        name: item.name,
+                        timeOfDay: 'Malam',
+                        reminder: item.reminder,
+                        color: item.color,
+                        icon: item.icon,
+                        days: item.days,
+                        target: 1,
+                        unit: 'sesi',
+                        [item.idKey]: true,
+                        createdAt: todayKey
+                    });
+                    added++;
+                }
+            });
+
+            saveState();
+            playSound('complete');
+            showToast(added > 0 ? 'Jadwal Strength A (Rabu) & B (Jumat) ditambahkan!' : 'Jadwal Strength A & B sudah ada di habit!', 'success');
+            renderAll();
+        }
+
+        function renderCoachView() {
+            const computedWeek = getComputedMarathonWeek();
+            const activeWeekNum = uiState.selectedCoachWeek || computedWeek;
+            const plan = MARATHON_PLAN_24W.find(w => w.week === activeWeekNum) || MARATHON_PLAN_24W[0];
+
+            const startInput = document.getElementById('marathonStartDateInput');
+            if (startInput) startInput.value = appState.marathonStartDate || '2026-11-30';
+
+            const startObj = parseDateKey(appState.marathonStartDate || '2026-11-30');
+            const raceObj = new Date(startObj);
+            raceObj.setDate(startObj.getDate() + (24 * 7) - 1);
+            const raceLabel = raceObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+            const phaseBadge = document.getElementById('coachPhaseBadge');
+            const estRaceEl = document.getElementById('coachEstRaceDate');
+            const weekTitleEl = document.getElementById('coachActiveWeekTitle');
+            const weekSummaryEl = document.getElementById('coachActiveWeekSummary');
+            const weekSelect = document.getElementById('coachWeekJumpSelect');
+
+            if (phaseBadge) phaseBadge.textContent = plan.phase;
+            if (estRaceEl) estRaceEl.textContent = `Race: ${raceLabel}`;
+            if (weekTitleEl) {
+                weekTitleEl.textContent = `Minggu ${plan.week} dari 24 ${plan.week === computedWeek ? '(Saat Ini)' : ''}`;
+            }
+            if (weekSummaryEl) weekSummaryEl.textContent = `Volume: ${plan.totalKm} • ${plan.dates}`;
+
+            if (weekSelect) {
+                weekSelect.innerHTML = MARATHON_PLAN_24W.map(w =>
+                    `<option value="${w.week}" ${w.week === activeWeekNum ? 'selected' : ''}>Mgg ${w.week} (${w.totalKm})</option>`
+                ).join('');
+            }
+
+            const activeCard = document.getElementById('coachActiveWeekCard');
+            if (activeCard) {
+                activeCard.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">📅 Jadwal Sesi Minggu ${plan.week}</h4>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">Senin: Istirahat</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/70 p-2.5 rounded-xl border border-slate-200/60 dark:border-slate-800">
+                        💡 ${escapeHTML(plan.note)}
+                    </p>
+                    <div class="space-y-1.5">
+                        ${plan.sessions.map(s => `
+                            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 text-xs">
+                                <span class="font-bold text-slate-500 dark:text-slate-400 w-16 shrink-0">${escapeHTML(s.day)}</span>
+                                <span class="font-semibold flex-1 ${s.day === 'Minggu' ? 'text-indigo-600 dark:text-indigo-300 font-bold' : ''}">${escapeHTML(s.label)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button type="button" onclick="syncWeekHabitsToTracker(${plan.week})" class="w-full min-h-[44px] py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition">
+                        + Sinkronkan Jadwal Lari Mgg ${plan.week} ke Habit
+                    </button>
+                `;
+            }
+
+            const gatesEl = document.getElementById('graduationGatesList');
+            if (gatesEl) {
+                gatesEl.innerHTML = GRADUATION_GATES.map(g => {
+                    const st = appState.gateStatuses[g.id] || '';
+                    return `
+                        <div class="p-3 rounded-xl border transition space-y-2 ${
+                            st === 'passed'
+                                ? 'bg-emerald-500/10 border-emerald-500/35'
+                                : st === 'downgrade'
+                                ? 'bg-amber-500/10 border-amber-500/35'
+                                : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200/80 dark:border-slate-800'
+                        }">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="text-xs font-extrabold">${escapeHTML(g.title)}</p>
+                                ${st === 'passed' ? '<span class="text-[10px] font-bold text-emerald-500">✅ Lulus</span>' : st === 'repeat' ? '<span class="text-[10px] font-bold text-sky-500">🔄 Ulangi</span>' : st === 'downgrade' ? '<span class="text-[10px] font-bold text-amber-500">🎯 Turun 21K</span>' : ''}
+                            </div>
+                            <p class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">Syarat: ${escapeHTML(g.requirement)}</p>
+                            <p class="text-[10px] text-slate-500">${escapeHTML(g.fallback)}</p>
+                            <div class="grid grid-cols-3 gap-1.5 pt-1">
+                                <button type="button" onclick="setGateStatus('${g.id}', 'passed')" class="min-h-[38px] rounded-lg text-[11px] font-bold transition ${st === 'passed' ? 'bg-emerald-600 text-white' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">
+                                    Lulus
+                                </button>
+                                <button type="button" onclick="setGateStatus('${g.id}', 'repeat')" class="min-h-[38px] rounded-lg text-[11px] font-bold transition ${st === 'repeat' ? 'bg-sky-600 text-white' : 'bg-sky-500/15 text-sky-700 dark:text-sky-300'}">
+                                    Ulangi
+                                </button>
+                                <button type="button" onclick="setGateStatus('${g.id}', 'downgrade')" class="min-h-[38px] rounded-lg text-[11px] font-bold transition ${st === 'downgrade' ? 'bg-amber-600 text-white' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'}">
+                                    Turun 21K
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            const phasesEl = document.getElementById('allPhasesAccordion');
+            if (phasesEl) {
+                const phaseGroups = [
+                    { title: 'Fase 1 — Fondasi (Minggu 1–8)', weeks: MARATHON_PLAN_24W.slice(0, 8) },
+                    { title: 'Fase 2 — Membangun Basis (Minggu 9–16)', weeks: MARATHON_PLAN_24W.slice(8, 16) },
+                    { title: 'Fase 3 — Spesifik Maraton (Minggu 17–22)', weeks: MARATHON_PLAN_24W.slice(16, 22) },
+                    { title: 'Fase 4 — Taper & Race Week (Minggu 23–24)', weeks: MARATHON_PLAN_24W.slice(22, 24) }
+                ];
+
+                phasesEl.innerHTML = phaseGroups.map(pg => `
+                    <details ${pg.weeks.some(w => w.week === activeWeekNum) ? 'open' : ''} class="bg-white dark:bg-darkcard border border-slate-200 dark:border-darkborder rounded-2xl p-3.5">
+                        <summary class="min-h-[36px] text-xs font-extrabold cursor-pointer list-none flex items-center justify-between">
+                            <span>${escapeHTML(pg.title)}</span>
+                            <span class="text-slate-400">▼</span>
+                        </summary>
+                        <div class="pt-2.5 mt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5">
+                            ${pg.weeks.map(w => `
+                                <button type="button" onclick="selectCoachWeek(${w.week})" class="w-full text-left p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+                                    w.week === activeWeekNum
+                                        ? 'bg-indigo-500/10 border-indigo-500/40 font-bold'
+                                        : 'bg-slate-50 dark:bg-slate-900/50 border-transparent hover:border-slate-300 dark:hover:border-slate-700'
+                                }">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold">Minggu ${w.week} <span class="font-normal text-slate-400">(${w.dates})</span></p>
+                                        <p class="text-[11px] text-slate-500 truncate">${escapeHTML(w.sessions[w.sessions.length - 1].label)}</p>
+                                    </div>
+                                    <span class="text-[10px] font-mono font-bold text-indigo-500 shrink-0">${escapeHTML(w.totalKm)}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </details>
+                `).join('');
+            }
+
+            const strAEl = document.getElementById('strengthAList');
+            if (strAEl) {
+                strAEl.innerHTML = STRENGTH_A_EXERCISES.map(ex => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold">${escapeHTML(ex.name)}</p>
+                            <span class="text-[10px] font-mono font-bold text-indigo-500 shrink-0">${escapeHTML(ex.reps)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(ex.desc)}</p>
+                    </div>
+                `).join('');
+            }
+
+            const strBEl = document.getElementById('strengthBList');
+            if (strBEl) {
+                strBEl.innerHTML = STRENGTH_B_EXERCISES.map(ex => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-bold">${escapeHTML(ex.name)}</p>
+                            <span class="text-[10px] font-mono font-bold text-emerald-500 shrink-0">${escapeHTML(ex.reps)}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHTML(ex.desc)}</p>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleWorkoutTimer() {
+            const btn = document.getElementById('timerStartBtn');
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                btn.textContent = 'Lanjut';
+                btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+            } else {
+                timerRunning = true;
+                btn.textContent = 'Jeda';
+                btn.classList.replace('bg-emerald-600', 'bg-amber-600');
+                playSound('skip');
+
+                timerInterval = setInterval(() => {
+                    timerSeconds--;
+                    updateTimerUI();
+
+                    if (timerSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        playSound('levelup');
+                        triggerHaptic(80);
+                        showToast('✅ Timer 45 detik selesai! Lanjut set berikutnya.');
+                        timerSeconds = 45;
+                        btn.textContent = 'Mulai';
+                        btn.classList.replace('bg-amber-600', 'bg-emerald-600');
+                        updateTimerUI();
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetWorkoutTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timerSeconds = 45;
+            const btn = document.getElementById('timerStartBtn');
+            if (btn) {
+                btn.textContent = 'Mulai';
+                btn.classList.remove('bg-amber-600');
+                btn.classList.add('bg-emerald-600');
+            }
+            updateTimerUI();
+        }
+
+        function updateTimerUI() {
+            const dispEl = document.getElementById('timerDisplay');
+            if (dispEl) {
+                const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+                const secs = String(timerSeconds % 60).padStart(2, '0');
+                dispEl.textContent = `${mins}:${secs}`;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 13. PENGATURAN & PENGINGAT (REMINDER WATCHER + NOTIFICATION API)
+         * ============================================================================
+         */
+        function openSettingsModal() {
+            uiState.resetConfirmArmed = false;
+            document.getElementById('nicknameInput').value = appState.nickname || '';
+            const resetBtn = document.getElementById('resetAllDataBtn');
+            resetBtn.textContent = '⚠️ Hapus semua data';
+            updateSettingsUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function updateSettingsUI() {
+            const soundBtn = document.getElementById('settingsSoundBtn');
+            if (soundBtn) {
+                soundBtn.textContent = appState.soundEnabled ? 'Aktif 🔊' : 'Mute 🔇';
+            }
+            const permEl = document.getElementById('notifPermissionStatus');
+            if (permEl) {
+                if (!('Notification' in window)) {
+                    permEl.textContent = 'Browser tidak mendukung notifikasi sistem';
+                } else {
+                    const map = { granted: 'Diizinkan ✅', denied: 'Diblokir browser ⚠️', default: 'Belum diaktifkan' };
+                    permEl.textContent = `Izin browser: ${map[Notification.permission] || Notification.permission}`;
+                }
+            }
+        }
+
+        function saveNickname() {
+            appState.nickname = document.getElementById('nicknameInput').value.trim();
+            saveState();
+            updateGreeting();
+            showToast('Nama panggilan disimpan!', 'success');
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Browser ini tidak mendukung Notification API');
+                return;
+            }
+            try {
+                const res = await Notification.requestPermission();
+                updateSettingsUI();
+                if (res === 'granted') {
+                    showToast('Notifikasi pengingat diaktifkan! 🔔', 'success');
+                } else {
+                    showToast('Izin notifikasi ditolak, pengingat akan memakai toast in-app.');
+                }
+            } catch (e) {
+                showToast('Gagal meminta izin notifikasi');
+            }
+        }
+
+        function handleResetAllData() {
+            const btn = document.getElementById('resetAllDataBtn');
+            if (!uiState.resetConfirmArmed) {
+                uiState.resetConfirmArmed = true;
+                btn.textContent = '⚠️ Ketuk sekali lagi untuk menghapus SEMUA data!';
+                return;
+            }
+
+            appState = {
+                habits: [],
+                logs: {},
+                journals: {},
+                xp: 0,
+                level: 1,
+                theme: appState.theme,
+                soundEnabled: appState.soundEnabled,
+                nickname: '',
+                marathonStartDate: '2026-11-30',
+                gateStatuses: {}
+            };
+            uiState.selectedDate = getTodayKey();
+            uiState.selectedCoachWeek = null;
+            uiState.resetConfirmArmed = false;
+            saveState();
+            closeSettingsModal();
+            playSound('undo');
+            showToast('Semua data telah dihapus bersih');
+            renderAll();
+        }
+
+        function startReminderWatcher() {
+            setInterval(() => {
+                const now = new Date();
+                const todayKey = getTodayKey();
+                const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                appState.habits.forEach(h => {
+                    if (!isHabitScheduledOnDate(h, now)) return;
+                    if (h.reminder !== hhmm) return;
+
+                    const log = getHabitLog(todayKey, h);
+                    if (log.status === 'done' || log.status === 'skipped') return;
+
+                    const dedupeKey = `${todayKey}_${h.id}`;
+                    if (uiState.remindedToday[dedupeKey]) return;
+
+                    uiState.remindedToday[dedupeKey] = true;
+                    playSound('levelup');
+                    showToast(`⏰ Pengingat (${hhmm}): Saatnya "${h.name}"!`);
+
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        try {
+                            new Notification('LevelUp 2027 • Pengingat', {
+                                body: `Saatnya: ${h.name} (${hhmm})`
+                            });
+                        } catch (e) {}
+                    }
+                });
+            }, 20000);
+        }
+
+        /**
+         * ============================================================================
+         * 14. NAVIGASI TAB & BOOTSTRAP APLIKASI
+         * ============================================================================
+         */
+        function switchTab(tabName) {
+            ['today', 'coach', 'stats', 'journal'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${t}`);
+                navBtn.classList.remove('text-indigo-600', 'dark:text-indigo-400', 'font-bold');
+                navBtn.classList.add('text-slate-500', 'dark:text-slate-400');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${tabName}`);
+            activeBtn.classList.remove('text-slate-500', 'dark:text-slate-400');
+            activeBtn.classList.add('text-indigo-600', 'dark:text-indigo-400', 'font-bold');
+
+            if (tabName === 'coach') renderCoachView();
+            if (tabName === 'stats') renderStatsView();
+            if (tabName === 'journal') renderJournalView();
+        }
+
+        function renderAll() {
+            updateGreeting();
+            renderWeeklyCalendar();
+            renderGamification();
+            renderTodayView();
+            renderCoachView();
+            renderStatsView();
+            renderJournalView();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyThemeClass();
+            recalculateXPAndLevel(false);
+            renderAll();
+            startReminderWatcher();
+        });
+    </script>
+</body>
+</html>
