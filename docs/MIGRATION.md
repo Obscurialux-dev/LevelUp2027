@@ -18,7 +18,14 @@ that file until the import is verified.
 If the console is unavailable, run this variant to download a file instead:
 
 ```js
-(() => { const v = localStorage.getItem('levelup2027.v1'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([v ?? ''], { type: 'application/json' })); a.download = 'levelup2027-mvp-backup.json'; a.click(); URL.revokeObjectURL(a.href); })()
+;(() => {
+  const v = localStorage.getItem('levelup2027.v1')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([v ?? ''], { type: 'application/json' }))
+  a.download = 'levelup2027-mvp-backup.json'
+  a.click()
+  URL.revokeObjectURL(a.href)
+})()
 ```
 
 ## 2. Import into LevelUp 2027
@@ -34,11 +41,11 @@ Until Phase 2 ships, keep the JSON file safe. In Phase 2:
 The import maps legacy bare-string logs (`"done"`, `"skipped"`, `"missed"`) to
 `{ status, count }` and legacy flags to `kind`:
 
-| Legacy | New `kind` |
-| --- | --- |
+| Legacy                | New `kind`     |
+| --------------------- | -------------- |
 | `isMarathonRun: true` | `marathon_run` |
-| `isStrengthA: true` | `strength_a` |
-| `isStrengthB: true` | `strength_b` |
+| `isStrengthA: true`   | `strength_a`   |
+| `isStrengthB: true`   | `strength_b`   |
 
 If a habit has more than one flag, `marathon_run` wins, then `strength_a`, then
 `strength_b`; the report lists the collision. Invalid rows are rejected with a

@@ -29,15 +29,15 @@ flowchart LR
 
 ## Layers
 
-| Layer | Location | Responsibility |
-| --- | --- | --- |
-| App shell | `src/app` | Routing, providers, header/nav, error boundaries |
-| Features | `src/features` | Today, Coach, Stats, Journal, Settings screens |
-| Domain | `src/domain` | Pure TypeScript: date keys, scheduling, streak, XP/level, plan/gates |
-| Data | `src/data` | Dexie schema, repositories, migrations, outbox |
-| Sync | `src/sync` | Pull/push, conflict resolution, retry/backoff, status store |
-| Services | `src/services` | Supabase client, auth, push, telemetry |
-| UI kit | `src/components` | Buttons, cards, dialogs/sheets, charts |
+| Layer     | Location         | Responsibility                                                       |
+| --------- | ---------------- | -------------------------------------------------------------------- |
+| App shell | `src/app`        | Routing, providers, header/nav, error boundaries                     |
+| Features  | `src/features`   | Today, Coach, Stats, Journal, Settings screens                       |
+| Domain    | `src/domain`     | Pure TypeScript: date keys, scheduling, streak, XP/level, plan/gates |
+| Data      | `src/data`       | Dexie schema, repositories, migrations, outbox                       |
+| Sync      | `src/sync`       | Pull/push, conflict resolution, retry/backoff, status store          |
+| Services  | `src/services`   | Supabase client, auth, push, telemetry                               |
+| UI kit    | `src/components` | Buttons, cards, dialogs/sheets, charts                               |
 
 Dependencies point downward: features → domain/data → lib. Domain code has no
 React, Dexie, network, or browser-storage imports so it can be tested at 90%+

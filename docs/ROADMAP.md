@@ -2,11 +2,11 @@
 
 **Phase 0 — Foundation**
 
-- [ ] Scaffold Vite React TS with pnpm; strict tsconfig; Tailwind v4; ESLint, Prettier, Husky + lint-staged; Vitest; Playwright skeleton.
-- [ ] Folder structure from AGENTS.md; `.env.example`; README with commands; `vercel.json` (SPA rewrite, headers, sw no-cache).
-- [ ] GitHub Actions `ci.yml` (typecheck, lint, test, build) on PR and main.
-- [ ] Self-hosted fonts, theme tokens, dark/light toggle, AppShell + Header + BottomNav + routes for 4 tabs (placeholders).
-- [ ] Accept: CI green; `pnpm dev` shows shell with working tab navigation and theme toggle.
+- [x] Scaffold Vite React TS with pnpm; strict tsconfig; Tailwind v4; ESLint, Prettier, Husky + lint-staged; Vitest; Playwright skeleton.
+- [x] Folder structure from AGENTS.md; `.env.example`; README with commands; `vercel.json` (SPA rewrite, headers, sw no-cache).
+- [x] GitHub Actions `ci.yml` (typecheck, lint, test, build) on PR and main.
+- [x] Self-hosted fonts, theme tokens, dark/light toggle, AppShell + Header + BottomNav + routes for 4 tabs (placeholders).
+- [x] Accept: CI green; `pnpm dev` shows shell with working tab navigation and theme toggle.
 
 **Phase 1 — Domain core + local data (no UI polish yet)**
 
