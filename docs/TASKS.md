@@ -18,7 +18,7 @@ Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pn
       custom start shifts all ranges; each range = 7 days; year-boundary week (week 5 = 28 Des–3 Jan); current-week detection before/during/after plan;
       run days (<=8 -> [2,4,0], >8 -> [2,4,6,0]); Strength A Wed 17:30, B Fri 17:30; 24 weeks, 4 phases, 3 gates (8/16/21).
       Verify: `pnpm vitest run src/domain/marathon.test.ts --coverage`
-- [ ] T1.4 Tests: `src/domain/stats.ts`. Create `stats.test.ts`. Heatmap (13 Monday-first columns, future days empty, today unlogged = in progress not a miss,
+- [x] T1.4 Tests: `src/domain/stats.ts`. Create `stats.test.ts`. Heatmap (13 Monday-first columns, future days empty, today unlogged = in progress not a miss,
       before createdOn, archived habits, no habits); completion rate (30-day window, today excluded until complete, skipped handling, zero scheduled);
       per-habit stats; weekly bars.
       Verify: `pnpm vitest run src/domain/stats.test.ts --coverage`
