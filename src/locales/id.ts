@@ -123,6 +123,33 @@ export const id = {
     templateSubtitle: (time: string, reminder: string) => `${time} • ${reminder}`,
     templateCounter: 'Hitungan',
   },
+  stats: {
+    title: 'Statistik & Konsistensi',
+    badge: '30 Hari & 13 Minggu',
+    rateLabel: 'Sukses 30 Hari',
+    bestStreakLabel: 'Streak Terbaik',
+    totalXpLabel: 'Total XP',
+    barTitle: 'Grafik 7 Hari Terakhir',
+    barSubtitle: 'Persentase selesai',
+    heatmapTitle: 'Heatmap Konsistensi (13 Minggu)',
+    heatmapSubtitle: 'Kolom = minggu, Baris = Sen–Min',
+    legendMiss: 'Bolong (0%)',
+    legendNoTarget: 'Tanpa target',
+    legendPartial: 'Sebagian',
+    legendFull: 'Penuh',
+    legendInProgress: 'Berlangsung',
+    cellFuture: 'Mendatang',
+    cellNoTarget: 'Tanpa target',
+    cellMiss: (done: number, total: number) => `Bolong (${done}/${total})`,
+    cellAllSkipped: 'Semua di-Skip',
+    cellDone: (done: number, total: number) => `${done}/${total} selesai`,
+    cellInProgress: 'Sedang berlangsung hari ini',
+    breakdownTitle: 'Performa Per Kebiasaan (30 Hari)',
+    breakdownEmpty: 'Belum ada kebiasaan untuk dianalisis.',
+    breakdown30: (pct: number, done: number, total: number) =>
+      `30 hari: ${pct}% (${done}/${total})`,
+    editAria: 'Edit kebiasaan',
+  },
 } as const
 
 export type Locale = typeof id
