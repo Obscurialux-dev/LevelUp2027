@@ -22,7 +22,7 @@ Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pn
       before createdOn, archived habits, no habits); completion rate (30-day window, today excluded until complete, skipped handling, zero scheduled);
       per-habit stats; weekly bars.
       Verify: `pnpm vitest run src/domain/stats.test.ts --coverage`
-- [ ] T1.5 Tests: `src/data/repositories.ts`. Create `repositories.test.ts` (fake-indexeddb, fresh DB per test). CRUD + archive/unarchive + soft-delete/restore
+- [x] T1.5 Tests: `src/data/repositories.ts`. Create `repositories.test.ts` (fake-indexeddb, fresh DB per test). CRUD + archive/unarchive + soft-delete/restore
       for habits/logs/journals/gates; updatedAt bumps on every write; uuid ids; upsert same (habit,date) log doesn't duplicate; list excludes deleted;
       settings defaults.
       Verify: `pnpm vitest run src/data/repositories.test.ts`
