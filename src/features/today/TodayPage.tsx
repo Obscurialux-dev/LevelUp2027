@@ -1,9 +1,11 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { habitLogsToIndex } from '@/domain/logs'
 import type { LogIndex } from '@/domain/logs'
 import { isScheduledOn } from '@/domain/scheduling'
+import type { Habit } from '@/domain/schemas'
 import { useHabits, useLogsForDate } from '@/data/hooks'
 import { id } from '@/locales/id'
+import { HabitSheet } from '@/features/habits/HabitSheet'
 import { ProgressCard } from './ProgressCard'
 import { HabitList } from './HabitList'
 import { TodayEmptyState, TodayFab } from './TodayEmptyState'
@@ -13,8 +15,7 @@ import { useTodayKey } from './useTodayKey'
 /**
  * TAB 1: HARI INI — progress card, grouped habit list, empty/rest states.
  * Reads and writes only through repositories/hooks; the selected date comes
- * from the shared date store (the header calendar drives it too). The habit
- * add/edit sheet (next commit) hangs off TodayFab / the card Edit action.
+ * from the shared date store (the header calendar drives it too).
  */
 export function TodayPage() {
   const today = useTodayKey()
@@ -24,19 +25,34 @@ export function TodayPage() {
   const habits = useHabits()
   const logs = useLogsForDate(dateKey)
 
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [editingHabit, setEditingHabit] = useState<Habit | null>(null)
+
   const logIndex: LogIndex = useMemo(() => habitLogsToIndex(logs), [logs])
   const habitsToday = useMemo(
     () => habits.filter((habit) => isScheduledOn(habit, dateKey)),
     [habits, dateKey],
   )
 
-  // The vaul habit sheet (next commit) mounts here when open.
+  const openCreate = () => {
+    setEditingHabit(null)
+    setSheetOpen(true)
+  }
+  const openEdit = (habit: Habit) => {
+    setEditingHabit(habit)
+    setSheetOpen(true)
+  }
+  const closeSheet = () => {
+    setSheetOpen(false)
+    setEditingHabit(null)
+  }
+
   return (
     <section className="space-y-4">
       <ProgressCard habits={habits} logIndex={logIndex} dateKey={dateKey} today={today} />
 
       {habits.length === 0 ? (
-        <TodayEmptyState onCreate={() => {}} />
+        <TodayEmptyState onCreate={openCreate} />
       ) : habitsToday.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center dark:border-darkborder dark:bg-darkcard">
           <p className="mb-2 text-2xl" aria-hidden="true">
@@ -48,10 +64,16 @@ export function TodayPage() {
           </p>
         </div>
       ) : (
-        <HabitList habitsToday={habitsToday} logIndex={logIndex} dateKey={dateKey} />
+        <HabitList
+          habitsToday={habitsToday}
+          logIndex={logIndex}
+          dateKey={dateKey}
+          onEdit={openEdit}
+        />
       )}
 
-      <TodayFab onClick={() => {}} />
+      <TodayFab onClick={openCreate} />
+      <HabitSheet open={sheetOpen} editing={editingHabit} onClose={closeSheet} />
     </section>
   )
 }
