@@ -30,7 +30,7 @@ Verify (tasks touching domain/data): `pnpm typecheck && pnpm lint && pnpm test &
       Cases: (a) export -> wipe -> importBackup gives identical habits/logs and identical derived XP + streaks; (b) importLegacyMvp with one realistic MVP payload
       (bare-string logs + isMarathonRun/isStrengthA flags) writes correct `kind` and returns a report; (c) invalid record or garbage input = no throw, DB unchanged.
       Fix any real bug the test reveals. Verify: `pnpm test`
-- [ ] T1.7 Close Phase 1. Remove coverage thresholds from vite.config.ts (keep the provider config). Tick Phase 1 in docs/ROADMAP.md. Fix the "Phase 2 first steps" text
+- [x] T1.7 Close Phase 1. Remove coverage thresholds from vite.config.ts (keep the provider config). Tick Phase 1 in docs/ROADMAP.md. Fix the "Phase 2 first steps" text
       to the real Phase 2 (feature port). Add a line in docs/DECISIONS.md: "Test policy slimmed: tests only for domain logic, import/backup, one offline e2e."
       Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build`. Working tree must be clean.
 - [ ] T1.8 STOP: tell the human "Phase 1 ready to merge". Do not start Phase 2 until told it is merged or to continue from it.

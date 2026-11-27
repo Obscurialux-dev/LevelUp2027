@@ -171,3 +171,8 @@ Superseded: gate removed per slim test policy (2026-11-27). `src/test/coverageGa
 threshold wiring in `vite.config.ts` are deleted; the coverage provider config stays but no
 thresholds are enforced. Tests exist where the queue asks for them, and the human verifies UI work
 in the browser.
+
+Test policy slimmed (2026-11-27): tests only for domain logic, import/backup, one offline e2e.
+No component/UI tests, no coverage thresholds or gates; UI work is verified by
+`pnpm typecheck && pnpm lint && pnpm build` and a manual browser check by the human at the end of
+each phase. See the "Test policy (strict)" section in docs/TASKS.md.

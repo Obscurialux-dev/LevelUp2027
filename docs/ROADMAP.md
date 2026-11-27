@@ -13,12 +13,15 @@
 - [x] `lib/date.ts`; pure domain modules: scheduling, streak, XP/level/rank, plan-date computation; marathon plan / gates / strength data as typed TS.
 - [x] Dexie schema + repositories for habits, logs, journals, profile/settings, gate results; hooks via `useLiveQuery`.
 - [x] Unit tests ported from MVP behavior (include edge cases: skipped days, today unlogged, habit created mid-week, legacy string logs, DST-free but timezone-safe date handling).
-- [ ] Accept: ≥90% coverage on domain modules — additional tests needed for stats, marathon, legacy, schemas, repositories.
+- [x] Accept: domain modules, repositories and the backup/import round-trip are covered by the unit tests the queue asked for (slim test policy — coverage thresholds dropped; see docs/DECISIONS.md).
 
-**Phase 2 — Feature port (parity)**
+**Phase 2 — Feature port (parity, no unit tests)**
 
-- [ ] Today (progress ring, grouped habit list, tap/long-press/menu actions, empty state, reset pack), habit create/edit/delete sheet with templates, weekly calendar strip + past-date mode, gamification header + level-up toast, Stats (13-week heatmap + stats), Journal (mood + note), Coach (roadmap, week detail, gates, start date, sync-week-to-tracker, strength routines, workout timer), Settings.
-- [ ] Import (from MVP JSON) + Export (JSON). WebAudio sounds + haptics.
+- [ ] First steps: foundations — `src/locales/id.ts`, UI primitives (Button, Sheet, Toast, ProgressRing, EmptyState), `lib/audio.ts` + `lib/haptics.ts` (no Tone.js).
+- [ ] Today (progress ring, grouped habit list, tap/menu actions, empty state, reset pack), habit create/edit/delete sheet with templates, weekly calendar strip + past-date mode, gamification header + level-up toast.
+- [ ] Stats (13-week heatmap + stats), Journal (mood + note with draft), Coach (roadmap, week detail, gates, start date, sync-week-to-tracker, strength routines, workout timer), Settings.
+- [ ] Import (from MVP JSON, preview → merge/replace → report) + Export (JSON). Document the import steps in `docs/MIGRATION.md`.
+- [ ] Parity: `docs/PARITY.md` (MVP feature → status → notes) + manual browser check by the human (no component/UI tests in this phase).
 - [ ] Accept: side-by-side with `legacy/mvp.html`, every feature works identically; keyboard/screen-reader pass on sheets.
 
 **Phase 3 — PWA hardening + first deploy**
