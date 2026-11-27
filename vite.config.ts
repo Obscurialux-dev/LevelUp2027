@@ -28,7 +28,9 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'html'],
       reportsDirectory: './coverage',
-      include: ['src/**/*.{ts,tsx}'],
+      // No `include` glob: vitest then reports only files imported by the
+      // running tests. Per-task verify commands run a single test file, and a
+      // glob would report every not-yet-tested file at 0% (DECISIONS D-37).
       exclude: [
         'src/**/*.test.{ts,tsx}',
         'src/test/**',
@@ -36,6 +38,12 @@ export default defineConfig({
         'src/app/routes.tsx',
         'src/types/**',
       ],
+      // Phase 1 gate (T1.8): every Phase 1 file must clear its threshold on the
+      // global run. Thresholds are added as each task's tests land — never
+      // removed or lowered (DECISIONS D-37).
+      thresholds: {
+        'src/domain/legacy.ts': { statements: 90, branches: 60, functions: 90, lines: 90 },
+      },
     },
   },
 })
