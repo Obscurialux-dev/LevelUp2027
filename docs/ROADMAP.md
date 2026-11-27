@@ -10,10 +10,10 @@
 
 **Phase 1 — Domain core + local data (no UI polish yet)**
 
-- [ ] `lib/date.ts`; pure domain modules: scheduling, streak, XP/level/rank, plan-date computation; marathon plan / gates / strength data as typed TS.
-- [ ] Dexie schema + repositories for habits, logs, journals, profile/settings, gate results; hooks via `useLiveQuery`.
-- [ ] Unit tests ported from MVP behavior (include edge cases: skipped days, today unlogged, habit created mid-week, legacy string logs, DST-free but timezone-safe date handling).
-- [ ] Accept: ≥90% coverage on domain modules; tests documented against MVP behavior.
+- [x] `lib/date.ts`; pure domain modules: scheduling, streak, XP/level/rank, plan-date computation; marathon plan / gates / strength data as typed TS.
+- [x] Dexie schema + repositories for habits, logs, journals, profile/settings, gate results; hooks via `useLiveQuery`.
+- [x] Unit tests ported from MVP behavior (include edge cases: skipped days, today unlogged, habit created mid-week, legacy string logs, DST-free but timezone-safe date handling).
+- [ ] Accept: ≥90% coverage on domain modules — additional tests needed for stats, marathon, legacy, schemas, repositories.
 
 **Phase 2 — Feature port (parity)**
 
