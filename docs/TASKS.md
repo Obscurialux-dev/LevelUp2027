@@ -7,7 +7,7 @@ Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pn
 
 ## PHASE 1 — close the gaps (branch phase-1-domain-data)
 
-- [ ] T1.1 Tests: `src/domain/legacy.ts`. Create `legacy.test.ts`. Cover: full realistic MVP payload; bare-string logs -> {status,count=target};
+- [x] T1.1 Tests: `src/domain/legacy.ts`. Create `legacy.test.ts`. Cover: full realistic MVP payload; bare-string logs -> {status,count=target};
       flags -> kind with precedence marathon_run > strength_a > strength_b; no flags -> custom; missing/invalid fields; unknown extra fields;
       null/undefined/number/array/{}/garbage string/truncated JSON; defaults for theme/sound/nickname/marathonStartDate; unknown gateStatuses.
       Must never throw.
