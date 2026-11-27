@@ -63,6 +63,10 @@ export default defineConfig({
             file: 'src/domain/stats.ts',
             thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
           },
+          {
+            file: 'src/data/repositories.ts',
+            thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
+          },
         ],
         process.argv,
       ),

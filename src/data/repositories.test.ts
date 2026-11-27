@@ -55,6 +55,11 @@ function makeHabitInput(overrides: Record<string, unknown> = {}) {
   }
 }
 
+/** `nowIso()` has millisecond resolution; wait so consecutive writes differ. */
+async function tick(ms = 5): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 describe('Dexie database schema', () => {
   beforeEach(async () => {
     await freshDb()
@@ -145,11 +150,13 @@ describe('Habit repository', () => {
 
   it('archives and unarchives with timestamp bumps', async () => {
     const habit = await createHabit(makeHabitInput())
+    await tick()
     const archived = await archiveHabit(habit.id)
     expect(archived.archivedAt).not.toBeNull()
     expect(archived.updatedAt).not.toBe(habit.updatedAt)
     expect(await listHabits({ includeArchived: false })).toHaveLength(0)
 
+    await tick()
     const unarchived = await unarchiveHabit(habit.id)
     expect(unarchived.archivedAt).toBeNull()
     expect(unarchived.updatedAt).not.toBe(archived.updatedAt)
@@ -232,6 +239,7 @@ describe('Habit log repository', () => {
   it('upserts on the same (habitId, logDate) without duplicating', async () => {
     const habit = await createHabit(makeHabitInput())
     await setLog({ habitId: habit.id, logDate: TODAY, status: 'missed' })
+    await tick()
     const log = await setLog({ habitId: habit.id, logDate: TODAY, status: 'done' })
     expect(log.status).toBe('done')
     expect(await listAllLogs()).toHaveLength(1)
@@ -393,6 +401,14 @@ describe('Profile / settings repository', () => {
       'Invalid profile settings',
     )
   })
+
+  it('updateProfile bootstraps a default profile when none exists yet', async () => {
+    expect(await getProfile()).toBeNull()
+    const created = await updateProfile({ nickname: 'Budi' })
+    expect(created.nickname).toBe('Budi')
+    expect(created.theme).toBe('dark')
+    expect(await getProfile()).toEqual(created)
+  })
 })
 
 describe('Graduation gates repository', () => {
@@ -426,6 +442,8 @@ describe('Graduation gates repository', () => {
     await setGateStatus('gate1', 'passed')
     expect(await setGateStatus('gate1', null)).toBeNull()
     expect(await listGates()).toEqual([])
+    // A cleared (soft-deleted) gate also reads as null by id.
+    expect(await getGate('gate1')).toBeNull()
     expect((await listGates(true)).map((g) => g.gateId)).toEqual(['gate1'])
   })
 
@@ -514,6 +532,36 @@ describe('Snapshot import / export', () => {
     const mergedGate = await getGate('gate1')
     expect(mergedGate?.id).toMatch(/^[0-9a-f-]{36}$/i)
     expect(mergedGate?.status).toBe('repeat')
+  })
+
+  it('merge mode adds snapshot rows whose keys have no local match', async () => {
+    const habit = await createHabit(makeHabitInput())
+    const existingLog = await setLog({ habitId: habit.id, logDate: TODAY, status: 'done' })
+    const existingJournal = await upsertJournal({ entryDate: TODAY, mood: '🔥', note: 'Ada' })
+
+    const snap = {
+      habits: [habit],
+      logs: [
+        existingLog, // matches locally -> keeps its id
+        { ...existingLog, id: 'new-log-id', logDate: YESTERDAY, status: 'missed' as const }, // no match -> new id kept
+      ],
+      journals: [
+        existingJournal, // matches locally
+        { ...existingJournal, id: 'new-journal-id', entryDate: YESTERDAY, note: 'Kemarin' }, // no match
+      ],
+      gates: [],
+      settings: null,
+    }
+
+    const report = await applySnapshot(snap, 'merge')
+    expect(report.logs).toBe(2)
+    expect(report.journals).toBe(2)
+
+    // Matched rows reuse local ids; unmatched rows keep their snapshot ids.
+    expect((await getLog(habit.id, TODAY))?.id).toBe(existingLog.id)
+    expect((await getLog(habit.id, YESTERDAY))?.id).toBe('new-log-id')
+    expect((await getJournalByDate(TODAY))?.id).toBe(existingJournal.id)
+    expect((await getJournalByDate(YESTERDAY))?.id).toBe('new-journal-id')
   })
 
   it('validateSnapshot throws on invalid rows and rolls back only the transaction', async () => {
