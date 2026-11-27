@@ -14,7 +14,7 @@ Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pn
       Verify: `pnpm vitest run src/domain/legacy.test.ts --coverage`
 - [x] T1.2 Tests: `src/domain/schemas.ts`. Create `schemas.test.ts`. Each schema (habit, habitLog, journalEntry, profileSettings, gateResult, backupFile, legacyState): >=1 valid case + several invalid (bad uuid, target 0, days outside 0..6, bad date format, bad enum, negative count).
       Verify: `pnpm vitest run src/domain/schemas.test.ts --coverage`
-- [ ] T1.3 Tests: `src/domain/marathon.ts`. Create `marathon.test.ts`. Default start 2026-11-30: week 1 = 30 Nov–6 Des, week 24 ends 16 Mei 2027;
+- [x] T1.3 Tests: `src/domain/marathon.ts`. Create `marathon.test.ts`. Default start 2026-11-30: week 1 = 30 Nov–6 Des, week 24 ends 16 Mei 2027;
       custom start shifts all ranges; each range = 7 days; year-boundary week (week 5 = 28 Des–3 Jan); current-week detection before/during/after plan;
       run days (<=8 -> [2,4,0], >8 -> [2,4,6,0]); Strength A Wed 17:30, B Fri 17:30; 24 weeks, 4 phases, 3 gates (8/16/21).
       Verify: `pnpm vitest run src/domain/marathon.test.ts --coverage`
