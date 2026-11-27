@@ -12,7 +12,7 @@ Global verify (run at the end of every task): `pnpm typecheck && pnpm lint && pn
       null/undefined/number/array/{}/garbage string/truncated JSON; defaults for theme/sound/nickname/marathonStartDate; unknown gateStatuses.
       Must never throw.
       Verify: `pnpm vitest run src/domain/legacy.test.ts --coverage`
-- [ ] T1.2 Tests: `src/domain/schemas.ts`. Create `schemas.test.ts`. Each schema (habit, habitLog, journalEntry, profileSettings, gateResult, backupFile, legacyState): >=1 valid case + several invalid (bad uuid, target 0, days outside 0..6, bad date format, bad enum, negative count).
+- [x] T1.2 Tests: `src/domain/schemas.ts`. Create `schemas.test.ts`. Each schema (habit, habitLog, journalEntry, profileSettings, gateResult, backupFile, legacyState): >=1 valid case + several invalid (bad uuid, target 0, days outside 0..6, bad date format, bad enum, negative count).
       Verify: `pnpm vitest run src/domain/schemas.test.ts --coverage`
 - [ ] T1.3 Tests: `src/domain/marathon.ts`. Create `marathon.test.ts`. Default start 2026-11-30: week 1 = 30 Nov–6 Des, week 24 ends 16 Mei 2027;
       custom start shifts all ranges; each range = 7 days; year-boundary week (week 5 = 28 Des–3 Jan); current-week detection before/during/after plan;
