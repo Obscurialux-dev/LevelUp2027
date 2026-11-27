@@ -29,6 +29,13 @@ globalThis.IDBRequest = IDBRequest
 globalThis.IDBOpenDBRequest = IDBOpenDBRequest
 globalThis.IDBVersionChangeEvent = IDBVersionChangeEvent
 
+// jsdom lacks Pointer Capture, which vaul/Radix Dialog calls on pointerdown.
+if (typeof Element !== 'undefined' && !Element.prototype.setPointerCapture) {
+  Element.prototype.setPointerCapture = () => {}
+  Element.prototype.releasePointerCapture = () => {}
+  Element.prototype.hasPointerCapture = () => false
+}
+
 afterEach(() => {
   cleanup()
   window.localStorage.clear()
