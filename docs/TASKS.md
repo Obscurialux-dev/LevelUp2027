@@ -26,7 +26,7 @@ Verify (tasks touching domain/data): `pnpm typecheck && pnpm lint && pnpm test &
 - [x] T1.3 marathon tests
 - [x] T1.4 stats tests
 - [x] T1.5 repositories tests
-- [ ] T1.6 Backup round-trip test (the ONLY new test in Phase 1). Create `src/data/backup.test.ts` (wherever exportAll/importBackup/importLegacyMvp live), fake-indexeddb, fresh DB per test.
+- [x] T1.6 Backup round-trip test (the ONLY new test in Phase 1). Create `src/data/backup.test.ts` (wherever exportAll/importBackup/importLegacyMvp live), fake-indexeddb, fresh DB per test.
       Cases: (a) export -> wipe -> importBackup gives identical habits/logs and identical derived XP + streaks; (b) importLegacyMvp with one realistic MVP payload
       (bare-string logs + isMarathonRun/isStrengthA flags) writes correct `kind` and returns a report; (c) invalid record or garbage input = no throw, DB unchanged.
       Fix any real bug the test reveals. Verify: `pnpm test`
