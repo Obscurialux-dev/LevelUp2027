@@ -77,7 +77,7 @@ export function GatesList({ gates }: GatesListProps) {
                 )}
               </div>
               <p className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
-                Syarat: {gate.requirement}
+                {id.common.requirementPrefix} {gate.requirement}
               </p>
               <p className="text-[10px] text-slate-500">{gate.fallback}</p>
               <div className="grid grid-cols-3 gap-1.5 pt-1">

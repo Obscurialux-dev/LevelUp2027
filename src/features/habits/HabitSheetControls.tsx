@@ -56,7 +56,7 @@ export function IconPicker({
           <button
             key={icon}
             type="button"
-            aria-label={`Ikon ${icon}`}
+            aria-label={id.common.iconAria(icon)}
             aria-pressed={value === icon}
             onClick={() => onChange(icon)}
             className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border bg-slate-100 text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-800 ${

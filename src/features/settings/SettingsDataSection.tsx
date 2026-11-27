@@ -154,7 +154,7 @@ export function SettingsDataSection() {
               </p>
             )}
             <fieldset className="space-y-1.5">
-              <legend className="sr-only">Import mode</legend>
+              <legend className="sr-only">{id.common.importModeLegend}</legend>
               <label className="flex items-center gap-2">
                 <input
                   type="radio"

@@ -1,6 +1,7 @@
 import { Drawer } from 'vaul'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { id } from '@/locales/id'
 
 interface SheetProps {
   open: boolean
@@ -34,7 +35,7 @@ export function Sheet({ open, onOpenChange, title, subtitle, children }: SheetPr
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                aria-label="Tutup Modal"
+                aria-label={id.common.closeSheet}
                 className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl bg-slate-100 font-bold text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:bg-slate-800 dark:hover:text-white"
               >
                 <X aria-hidden="true" className="size-5" />
