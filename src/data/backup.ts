@@ -69,6 +69,18 @@ export async function importLegacyMvp(
 ): Promise<ImportReport> {
   const parsed = parseLegacyState(input, options)
 
+  // A payload-level skip means the input was not an MVP state object at all:
+  // there is nothing to import, so do not touch the DB (not even a default
+  // profile — that would silently overwrite the user's local settings).
+  if (parsed.skipped.some((issue) => issue.row === 'payload')) {
+    return {
+      mode: options.mode ?? 'merge',
+      counts: { habits: 0, logs: 0, journals: 0, gates: 0, settings: 0 },
+      warnings: parsed.warnings,
+      skipped: parsed.skipped,
+    }
+  }
+
   const snapshot: DataSnapshot = {
     habits: parsed.habits,
     logs: parsed.logs,
