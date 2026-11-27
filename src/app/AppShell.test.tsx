@@ -61,7 +61,7 @@ describe('app shell', () => {
   it('opens settings from the header', async () => {
     const { user } = renderApp()
 
-    await user.click(screen.getByRole('link', { name: 'Pengaturan' }))
+    await user.click(screen.getByRole('link', { name: 'Pengaturan Aplikasi' }))
 
     expect(screen.getByRole('heading', { name: 'Pengaturan & Preferensi' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toBeVisible()
