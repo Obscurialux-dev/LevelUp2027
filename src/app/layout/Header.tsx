@@ -5,6 +5,7 @@ import { useTheme } from '@/app/providers/useTheme'
 import { useProfile } from '@/data/hooks'
 import { id } from '@/locales/id'
 import { GamificationCard } from '@/features/gamification/GamificationCard'
+import { WeeklyCalendar } from '@/features/today/WeeklyCalendar'
 
 function greetingForHour(hour: number, nickname: string): string {
   const nick = nickname ? `, ${nickname}` : ''
@@ -75,6 +76,9 @@ export function Header() {
         </div>
 
         <GamificationCard />
+        <div className="mt-3">
+          <WeeklyCalendar />
+        </div>
       </div>
     </header>
   )
