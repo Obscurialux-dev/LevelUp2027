@@ -1,6 +1,33 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
+import {
+  indexedDB as fakeIndexedDB,
+  IDBKeyRange,
+  IDBDatabase,
+  IDBObjectStore,
+  IDBIndex,
+  IDBCursor,
+  IDBTransaction,
+  IDBRequest,
+  IDBOpenDBRequest,
+  IDBVersionChangeEvent,
+  forceCloseDatabase,
+} from 'fake-indexeddb'
+
+// Dexie reads `globalThis.indexedDB` when a database is created. The jsdom
+// test environment has no IndexedDB, so install the in-memory fake for every
+// test file. Repository tests rely on this.
+globalThis.indexedDB = fakeIndexedDB
+globalThis.IDBKeyRange = IDBKeyRange
+globalThis.IDBDatabase = IDBDatabase
+globalThis.IDBObjectStore = IDBObjectStore
+globalThis.IDBIndex = IDBIndex
+globalThis.IDBCursor = IDBCursor
+globalThis.IDBTransaction = IDBTransaction
+globalThis.IDBRequest = IDBRequest
+globalThis.IDBOpenDBRequest = IDBOpenDBRequest
+globalThis.IDBVersionChangeEvent = IDBVersionChangeEvent
 
 afterEach(() => {
   cleanup()
@@ -8,3 +35,5 @@ afterEach(() => {
   document.documentElement.classList.remove('dark')
   document.documentElement.style.colorScheme = ''
 })
+
+export { forceCloseDatabase }
