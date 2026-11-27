@@ -176,3 +176,5 @@ Test policy slimmed (2026-11-27): tests only for domain logic, import/backup, on
 No component/UI tests, no coverage thresholds or gates; UI work is verified by
 `pnpm typecheck && pnpm lint && pnpm build` and a manual browser check by the human at the end of
 each phase. See the "Test policy (strict)" section in docs/TASKS.md.
+
+| D-38 | Counter habits need partial progress to survive reload; Phase 1 schema had no stored "in-progress" state | `LOG_STATUSES` gains `none` as a stored status: counter increments write `{status:'none', count:n}` rows exactly like the MVP; an absent row still normalizes to `{status:'none', count:0}`. XP/streak treat stored `none` like a missing log | 2 |

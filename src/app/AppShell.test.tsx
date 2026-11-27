@@ -22,7 +22,7 @@ describe('app shell', () => {
   it('redirects the root route to today', async () => {
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { name: 'Bangun momentum hari ini' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
   })
 
   it('navigates between all four primary tabs', async () => {
@@ -38,7 +38,7 @@ describe('app shell', () => {
     expect(screen.getByRole('heading', { name: 'Catatan & Evaluasi Diri' })).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Hari Ini' }))
-    expect(screen.getByRole('heading', { name: 'Bangun momentum hari ini' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
   })
 
   it('toggles the theme and persists the preference', async () => {

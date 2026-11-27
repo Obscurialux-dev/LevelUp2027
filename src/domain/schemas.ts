@@ -10,7 +10,12 @@ import { isValidDateKey } from '@/lib/date'
 export const HABIT_TIME_OF_DAY = ['pagi', 'siang', 'malam'] as const
 export const HABIT_COLORS = ['indigo', 'emerald', 'amber', 'rose', 'purple', 'blue'] as const
 export const HABIT_KINDS = ['custom', 'marathon_run', 'strength_a', 'strength_b'] as const
-export const LOG_STATUSES = ['done', 'skipped', 'missed'] as const
+/**
+ * `none` exists as a stored status so counter habits can persist partial
+ * progress (`{status:'none', count:n}`), exactly like the MVP rows. An absent
+ * row still normalizes to `{status:'none', count:0}` (logs.ts).
+ */
+export const LOG_STATUSES = ['done', 'skipped', 'missed', 'none'] as const
 export const GATE_IDS = ['gate1', 'gate2', 'gate3'] as const
 export const GATE_STATUSES = ['passed', 'repeat', 'downgrade'] as const
 
