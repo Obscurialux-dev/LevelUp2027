@@ -150,6 +150,22 @@ export const id = {
       `30 hari: ${pct}% (${done}/${total})`,
     editAria: 'Edit kebiasaan',
   },
+  journal: {
+    title: 'Catatan & Evaluasi Diri',
+    subtitle: 'Catat mood, alasan kenapa tugas tertunda, atau kemenangan kecil hari ini.',
+    moodLabel: 'Suasana Hati',
+    moodToday: 'Hari Ini',
+    noteLabel: 'Catatan Singkat / Alasan Kendala',
+    notePlaceholder: 'Tulis alasan jika ada kebiasaan yang terlewat atau evaluasi hari ini...',
+    save: '💾 Simpan Catatan',
+    emptyNoteToast: 'Tulis catatan singkat dulu sebelum menyimpan!',
+    savedToast: 'Catatan tersimpan! ✍️',
+    historyTitle: 'Riwayat Refleksi',
+    historyEmpty: 'Belum ada catatan refleksi.',
+    delete: '🗑️ Hapus catatan tanggal ini',
+    deleteArmed: '⚠️ Ketuk sekali lagi untuk konfirmasi hapus',
+    deletedToast: 'Catatan dihapus',
+  },
 } as const
 
 export type Locale = typeof id
