@@ -3,6 +3,9 @@ import type { ReactElement } from 'react'
 import { Navigate } from 'react-router-dom'
 import type { RouteObject } from 'react-router-dom'
 import { AppShell } from './layout/AppShell'
+import { AuthCallback } from '@/features/auth/AuthCallback'
+import { AuthScreen } from '@/features/auth/AuthScreen'
+import { WelcomePage } from '@/features/auth/WelcomePage'
 import { NotFoundPage } from '@/features/not-found/NotFoundPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 import { TodayPage } from '@/features/today/TodayPage'
@@ -34,6 +37,9 @@ function RouteSuspense({ children }: { children: ReactElement }): ReactElement {
 }
 
 export const routes: RouteObject[] = [
+  { path: '/welcome', element: <WelcomePage /> },
+  { path: '/auth', element: <AuthScreen /> },
+  { path: '/auth/callback', element: <AuthCallback /> },
   {
     path: '/',
     element: <AppShell />,

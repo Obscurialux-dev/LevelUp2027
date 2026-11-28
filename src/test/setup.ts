@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
-import { afterEach } from 'vitest'
+import { afterEach, beforeEach } from 'vitest'
 import {
   indexedDB as fakeIndexedDB,
   IDBKeyRange,
@@ -60,6 +60,13 @@ afterEach(() => {
   window.localStorage.clear()
   document.documentElement.classList.remove('dark')
   document.documentElement.style.colorScheme = ''
+})
+
+beforeEach(() => {
+  // Tests run as a returning local-only user: vitest inherits the real
+  // .env.local (Supabase configured), so without this flag the shell would
+  // redirect to the first-run Welcome screen.
+  window.localStorage.setItem('levelup.local-only', '1')
 })
 
 export { forceCloseDatabase }

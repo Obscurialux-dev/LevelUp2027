@@ -8,6 +8,7 @@ import { playSound } from '@/lib/audio'
 import { useToast } from '@/components/ui/toast-context'
 import { useApplyResetPack } from '@/features/today/useApplyResetPack'
 import { PwaInstall } from '@/features/pwa/PwaInstall'
+import { AccountSection } from '@/features/auth/AccountSection'
 import { id } from '@/locales/id'
 import { SettingsDataSection } from './SettingsDataSection'
 
@@ -188,6 +189,8 @@ export function SettingsPage() {
       <SettingsDataSection />
 
       <PwaInstall />
+
+      <AccountSection />
 
       <div className="space-y-1.5 border-t border-slate-200 pt-2 dark:border-slate-800">
         <p className="text-xs font-bold text-rose-600">{id.settings.dangerTitle}</p>

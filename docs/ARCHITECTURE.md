@@ -147,3 +147,140 @@ routes. Supabase, sync and push are not started.
 Only the shell ships: Vite/React/TS, Tailwind tokens, theme, routing, header,
 bottom navigation, placeholder pages, tooling, CI, and deployment config. Dexie,
 domain modules, and Supabase are deliberately not started.
+
+## Supabase schema & auth (Phase 4)
+
+Migrations live in `supabase/migrations` (timestamped, additive — never edit an
+applied one). Local stack: `pnpm db:start` (Docker), `pnpm db:reset` (apply
+migrations fresh), `pnpm db:test` (pgTAP in `supabase/tests/rls-test.sql`),
+`pnpm db:types` (regenerate `src/types/database.types.ts`). CI runs the same
+steps in `.github/workflows/supabase.yml` (GitHub runners provide Docker).
+
+### ER diagram
+
+```mermaid
+erDiagram
+    auth_users ||--o| profiles : "id = profiles.id (cascade)"
+    auth_users ||--o{ habits : "user_id (cascade)"
+    auth_users ||--o{ journal_entries : "user_id (cascade)"
+    auth_users ||--o{ gate_results : "user_id (cascade)"
+    auth_users ||--o{ push_subscriptions : "user_id (cascade)"
+    habits ||--o{ habit_logs : "habit_id (cascade)"
+    habits ||--o{ reminder_dispatch : "habit_id (cascade)"
+
+    profiles {
+        uuid id PK "FK auth.users"
+        text nickname
+        text timezone "default Asia/Jakarta"
+        enum theme "dark|light"
+        boolean sound_enabled
+        date marathon_start_date "default 2026-11-30"
+        timestamptz updated_at
+    }
+    habits {
+        uuid id PK
+        uuid user_id FK "default auth.uid()"
+        text name
+        enum time_of_day "pagi|siang|malam"
+        time reminder_time
+        smallint__array days "0..6, >=1 entry"
+        integer target "1..100"
+        enum kind "custom|marathon_run|strength_a|strength_b"
+        date created_on
+        timestamptz archived_at
+        timestamptz deleted_at
+        timestamptz updated_at
+    }
+    habit_logs {
+        uuid id PK
+        uuid habit_id FK
+        date log_date
+        enum status "done|skipped|missed"
+        integer count ">= 0"
+        timestamptz deleted_at
+        timestamptz updated_at
+    }
+    journal_entries {
+        uuid id PK
+        date entry_date
+        text mood
+        text note
+        timestamptz updated_at
+    }
+    gate_results {
+        text gate_id PK
+        enum status "passed|repeat|downgrade"
+        timestamptz updated_at
+    }
+    push_subscriptions {
+        uuid id PK
+        text endpoint UK
+        text p256dh
+        text auth
+    }
+    reminder_dispatch {
+        uuid habit_id PK
+        date log_date PK
+        timestamptz sent_at
+    }
+```
+
+Every synced table also carries `created_at` / `updated_at`; `habit_logs` and
+`journal_entries` are UNIQUE on `(habit_id, log_date)` / `(user_id, entry_date)`.
+
+### Triggers
+
+| Trigger                | Behaviour                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `*_set_updated_at`     | BEFORE UPDATE: `new.updated_at = now()`                                                                                 |
+| `*_ignore_stale`       | BEFORE UPDATE: if `new.updated_at < old.updated_at` return NULL — the last-write-wins guard for the Phase 5 sync engine |
+| `on_auth_user_created` | AFTER INSERT on `auth.users`: bootstrap `profiles` (security definer, `search_path = public`)                           |
+
+`*_ignore_stale` is pinned with `PRECEDES` so the guard compares the client
+timestamp before `set_updated_at` overwrites it.
+
+### RLS policy table
+
+RLS is enabled on every table. All policies compare the row owner with the
+caller; `user_id` defaults to `auth.uid()` and update `WITH CHECK` keeps it
+immutable. `reminder_dispatch` has **no** policies (service-role only).
+
+| Table                | SELECT                 | INSERT                 | UPDATE                 | DELETE                 |
+| -------------------- | ---------------------- | ---------------------- | ---------------------- | ---------------------- |
+| `profiles`           | `id = auth.uid()`      | `id = auth.uid()`      | `id = auth.uid()`      | — (auth.users cascade) |
+| `habits`             | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| `habit_logs`         | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| `journal_entries`    | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| `gate_results`       | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| `push_subscriptions` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` | `user_id = auth.uid()` |
+| `reminder_dispatch`  | —                      | —                      | —                      | — (service_role only)  |
+
+Indexes: `(user_id, updated_at)` on habits/logs/journal/gates (sync pulls),
+`push_subscriptions (user_id)`, plus the two UNIQUE composites.
+
+Tests: `supabase/tests/rls-test.sql` (pgTAP) proves user B gets zero rows from
+user A on every table, cannot insert into A's habit (FK + policy), anonymous
+reads nothing, `reminder_dispatch` rejects authenticated writes, `user_id` is
+immutable, and `delete_user()` cascades the account.
+
+### Auth flow
+
+`src/lib/supabase.ts` builds a lazy singleton from zod-validated
+`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`; without them the app stays in
+local-only mode (`getSupabaseClient()` returns `null`). First run resolves as
+local-only → `welcome` (screen with "Mulai tanpa akun" / "Masuk / Daftar") →
+Google OAuth or email OTP on `/auth` → `/auth/callback`. Signing in or out never
+touches local Dexie data (sync arrives in Phase 5); Settings shows the account
+state, sign-out, and a two-step "Hapus akun & data" that calls the
+`delete_user()` RPC (security definer; cascades through `auth.users`).
+
+### How to add a migration
+
+1. Create `supabase/migrations/<YYYYMMDDHHMMSS>_<name>.sql` — one timestamp,
+   one concern, forward-only.
+2. Apply locally: `pnpm db:reset` (replays every migration from zero).
+3. If you changed columns/tables: `pnpm db:types` and commit the regenerated
+   `src/types/database.types.ts`.
+4. Update/extend `supabase/tests/rls-test.sql` for any new table or policy.
+5. CI runs reset + tests on every PR; never edit an applied migration — add a
+   new one instead.

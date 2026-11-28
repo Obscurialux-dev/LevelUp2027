@@ -13,6 +13,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
+    // Specs emulate a returning local-only user (Phase 4 added the first-run
+    // Welcome gate; see e2e/local-only-storage.json).
+    storageState: 'e2e/local-only-storage.json',
   },
   webServer: {
     command: `pnpm build && pnpm preview --host 127.0.0.1 --port ${PORT}`,
