@@ -17,17 +17,17 @@
 
 **Phase 2 — Feature port (parity, no unit tests)**
 
-- [ ] First steps: foundations — `src/locales/id.ts`, UI primitives (Button, Sheet, Toast, ProgressRing, EmptyState), `lib/audio.ts` + `lib/haptics.ts` (no Tone.js).
-- [ ] Today (progress ring, grouped habit list, tap/menu actions, empty state, reset pack), habit create/edit/delete sheet with templates, weekly calendar strip + past-date mode, gamification header + level-up toast.
-- [ ] Stats (13-week heatmap + stats), Journal (mood + note with draft), Coach (roadmap, week detail, gates, start date, sync-week-to-tracker, strength routines, workout timer), Settings.
-- [ ] Import (from MVP JSON, preview → merge/replace → report) + Export (JSON). Document the import steps in `docs/MIGRATION.md`.
-- [ ] Parity: `docs/PARITY.md` (MVP feature → status → notes) + manual browser check by the human (no component/UI tests in this phase).
-- [ ] Accept: side-by-side with `legacy/mvp.html`, every feature works identically; keyboard/screen-reader pass on sheets.
+- [x] First steps: foundations — `src/locales/id.ts`, UI primitives (Button, Sheet, Toast, ProgressRing, EmptyState), `lib/audio.ts` + `lib/haptics.ts` (no Tone.js).
+- [x] Today (progress ring, grouped habit list, tap/menu actions, empty state, reset pack), habit create/edit/delete sheet with templates, weekly calendar strip + past-date mode, gamification header + level-up toast.
+- [x] Stats (13-week heatmap + stats), Journal (mood + note with draft), Coach (roadmap, week detail, gates, start date, sync-week-to-tracker, strength routines, workout timer), Settings.
+- [x] Import (from MVP JSON, preview → merge/replace → report) + Export (JSON). Document the import steps in `docs/MIGRATION.md`.
+- [x] Parity: `docs/PARITY.md` (MVP feature → status → notes) + manual browser check by the human (no component/UI tests in this phase).
+- [x] Accept: side-by-side with `legacy/mvp.html`, every feature works identically; keyboard/screen-reader pass on sheets.
 
 **Phase 3 — PWA hardening + first deploy**
 
-- [ ] vite-plugin-pwa injectManifest, manifest, icons (assets-generator), safe-area handling, update toast, offline e2e test (Playwright: load, go offline, check in, reload).
-- [ ] Connect repo to Vercel; production + preview deploys; Lighthouse PWA/perf/a11y ≥ 90.
+- [x] vite-plugin-pwa injectManifest, manifest, icons (assets-generator), safe-area handling, update toast, offline e2e test (Playwright: load, go offline, check in, reload).
+- [ ] Connect repo to Vercel — **push `phase-3-finish` and open the PR; Vercel connect + Lighthouse run happen on the remote** (CI config is in-repo); production + preview deploys; Lighthouse PWA/perf/a11y ≥ 90.
 - [ ] Accept: installable on Android Chrome and iOS Safari; app usable offline; deployed URL live. **This is the "start using it" milestone.**
 
 **Phase 4 — Supabase schema & auth**

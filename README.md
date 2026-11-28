@@ -10,9 +10,11 @@ work begins.
 
 ## Status
 
-**Phase 0 — Foundation is complete.** The repo currently contains the app shell,
-routes for the four tabs, theme toggle, design tokens, tooling, CI, and Vercel
-config. Domain logic, Dexie, sync, and Supabase are intentionally not started.
+**Phases 0–3 are complete.** The app is a full local-first PWA: every MVP
+feature (Today, Stats, Journal, Coach, Settings), an installable manifest with
+offline service worker (`injectManifest` + precache), update/install UX,
+import from the MVP, and a Vercel-ready deploy config. Supabase (auth, sync,
+push) starts in Phase 4.
 
 See [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phase gates and
 [`docs/DECISIONS.md`](./docs/DECISIONS.md) for MVP defects and their resolutions.
@@ -26,8 +28,8 @@ See [`docs/ROADMAP.md`](./docs/ROADMAP.md) for the phase gates and
 - Vitest + Testing Library, Playwright skeleton
 - ESLint, Prettier, Husky + lint-staged
 - pnpm, GitHub Actions, Vercel
-- Planned: Dexie, Supabase (auth/Postgres/RLS/Edge Functions), `vite-plugin-pwa`
-  (`injectManifest`), Web Push
+- Dexie (IndexedDB, offline-first), `vite-plugin-pwa` (`injectManifest`)
+- Planned: Supabase (auth/Postgres/RLS/Edge Functions), Web Push
 
 ## Requirements
 
@@ -88,16 +90,39 @@ keeps VAPID secrets in Edge Function secrets.
 `VITE_APP_TIMEZONE` defaults to `Asia/Jakarta`. Date keys are local calendar
 dates, never UTC `toISOString()` days.
 
-## Deployment
+## Deploy to Vercel
 
-1. Import the repo into Vercel.
-2. Framework preset: Vite. Build command: `pnpm build`. Output: `dist`.
-3. Add the public env vars from `.env.example` for Production/Preview.
-4. `vercel.json` provides the SPA rewrite, security headers, immutable asset
-   caching, and `no-store` for `/sw.js` once the service worker exists.
+1. Push the repo to GitHub and import it into Vercel ("Add New… → Project").
+2. Framework preset: **Vite**. Build command: `pnpm build`. Output directory:
+   `dist`. Install command: `pnpm install` (Node 22+, pnpm 10).
+3. Environment variables for Production/Preview — copy the public values from
+   `.env.example`:
+   - `VITE_APP_TIMEZONE` — optional, defaults to `Asia/Jakarta`
+   - `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` — Phase 4+ (optional today)
+     Never add a service-role key or VAPID private key; those live in Supabase
+     Edge Function secrets only.
+4. `vercel.json` (already in-repo) provides the SPA rewrite, security headers,
+   a first CSP, immutable caching for hashed assets, and `no-cache` for
+   `/sw.js` + `/manifest.webmanifest`.
+5. Lighthouse runs on every PR via `.github/workflows/lighthouse.yml`
+   (performance/accessibility/best-practices ≥ 90 + manifest installable).
 
 GitHub Actions (`.github/workflows/ci.yml`) runs typecheck, lint, test, and
 build on every PR and on `main`.
+
+## Install on phone
+
+Deploy first, then open the deployed URL:
+
+- **Android (Chrome)**: tap the "Install aplikasi" button in Settings, or use
+  the browser's install banner. The app opens fullscreen from its own icon.
+- **Desktop (Chrome/Edge)**: install icon in the address bar.
+- **iPhone/iPad (Safari)**: tap **Share** (⬆️) → **"Add to Home Screen"** →
+  **Add**. Settings shows this instruction card on iOS automatically.
+
+The app is a PWA: after install it runs standalone, works fully offline
+(check-ins, journal, stats, coach), and shows a "Versi baru tersedia — Muat
+ulang" toast when an update is available.
 
 ## Documentation
 

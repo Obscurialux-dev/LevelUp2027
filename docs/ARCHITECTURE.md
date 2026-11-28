@@ -91,11 +91,58 @@ local-only usage is fully functional.
 - Supabase RLS is the authorization boundary. Every table is keyed by `user_id`
   and policies compare `auth.uid()`.
 - The service-role key and VAPID private key live only in Edge Function secrets.
-- CSP is tuned in Phase 7 after the final third-party surface is known.
+- The first CSP shipped in Phase 3 via `vercel.json` (see below); Phase 7 tunes
+  it after the final third-party surface is known.
 - Imported legacy JSON is untrusted: zod validation, size limits, and no HTML
   interpolation.
 
-## Current state (Phase 0)
+## Service worker & offline (Phase 3)
+
+`vite-plugin-pwa` with `strategies: 'injectManifest'` compiles `src/sw.ts`. The
+worker precaches every build file (app shell, fonts, icons), calls
+`cleanupOutdatedCaches`, and serves SPA navigations from the precached
+`index.html` via a `NavigationRoute`. Updates are prompt-based
+(`registerType: 'prompt'`): a new waiting worker triggers the
+"Versi baru tersedia — Muat ulang" toast; reloading is strictly user-initiated
+so unsaved sheet/journal input is never clobbered. The first install shows a
+one-time "Siap dipakai offline" toast. `devOptions.enabled` runs the same
+worker under `pnpm dev` (`/dev-sw.js?dev-sw`).
+
+## Content-Security-Policy (vercel.json)
+
+Enforced header, one directive per line for readability:
+
+| Directive                                     | Value                          | Why                                                                                                                                |
+| --------------------------------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `default-src`                                 | `'self'`                       | Everything must be same-origin by default                                                                                          |
+| `script-src`                                  | `'self'`                       | No inline scripts (the theme pre-hydration lives in `public/theme-init.js`) and no eval; Vite bundles are hashed same-origin files |
+| `style-src`                                   | `'self' 'unsafe-inline'`       | Compiled Tailwind from self; React `style={}` attributes need `unsafe-inline`                                                      |
+| `img-src`                                     | `'self' data:`                 | App icons plus any inline data-URI images                                                                                          |
+| `font-src`                                    | `'self' data:`                 | Self-hosted @fontsource woff2; one variable face is embedded as a data URI                                                         |
+| `connect-src`                                 | `'self' https://*.supabase.co` | Phase 4 narrows the wildcard to the concrete project origin (deployment env)                                                       |
+| `worker-src`                                  | `'self'`                       | The service worker script                                                                                                          |
+| `manifest-src`                                | `'self'`                       | `/manifest.webmanifest`                                                                                                            |
+| `object-src` / `base-uri` / `frame-ancestors` | `'none'` / `'self'` / `'none'` | Hardening: no plugins, no base hijack, no framing                                                                                  |
+
+Any new third-party origin (analytics, Sentry, push endpoints) must be added to
+`connect-src` deliberately in Phase 7.
+
+## Performance budget (Phase 3)
+
+Initial JS target: < 200 KB gzip. Coach, Stats and Journal routes are
+lazy-loaded; Today (the start route) and Settings stay eager. Lighthouse CI
+(`.github/workflows/lighthouse.yml` + `lighthouserc.json`) asserts performance,
+accessibility and best-practices >= 90 against `pnpm build && pnpm preview`,
+plus the `installable-manifest` audit (Lighthouse 10+ dropped the PWA category;
+installability is asserted by audit instead). Run locally with:
+`pnpm build && npx -y @lhci/cli@0.14.x autorun`.
+
+## Current state (Phase 3)
+
+Full feature port (Phase 2) plus the PWA layer: injectManifest service worker,
+manifest with shortcuts, generated icon set, update/install UX, safe-area
+padding, offline indicator, enforced CSP via vercel.json, lazy-loaded secondary
+routes. Supabase, sync and push are not started.
 
 Only the shell ships: Vite/React/TS, Tailwind tokens, theme, routing, header,
 bottom navigation, placeholder pages, tooling, CI, and deployment config. Dexie,

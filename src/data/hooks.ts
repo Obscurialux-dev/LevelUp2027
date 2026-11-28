@@ -7,6 +7,7 @@ import {
   listJournals,
   listLogsBetween,
   listLogsForDate,
+  listAllLogs,
   getProfile,
 } from './repositories'
 
@@ -20,6 +21,10 @@ export function useHabits(options: HabitListOptions = {}): Habit[] {
     [options.includeArchived, options.includeDeleted],
     [],
   )
+}
+
+export function useAllLogs(options: { includeDeleted?: boolean } = {}): HabitLog[] {
+  return useLiveQuery(() => listAllLogs(options), [options.includeDeleted], [])
 }
 
 export function useLogsForDate(logDate: string): HabitLog[] {

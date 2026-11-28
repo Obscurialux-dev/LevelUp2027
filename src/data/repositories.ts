@@ -223,7 +223,8 @@ export async function restoreHabit(id: string): Promise<Habit> {
 export interface SetLogInput {
   habitId: string
   logDate: string
-  status: LogStatus
+  /** `none` stores partial counter progress, like the MVP rows. */
+  status: LogStatus | 'none'
   count?: number
   userId?: string | null
 }
