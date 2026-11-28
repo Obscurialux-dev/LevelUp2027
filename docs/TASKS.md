@@ -74,8 +74,8 @@ Verify (tasks touching domain/data): `pnpm typecheck && pnpm lint && pnpm test &
 - [ ] T3.3 Deploy config. vercel.json: SPA rewrite, `/sw.js` + manifest no-cache, immutable hashed assets, security headers, first CSP
       (default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'self').
       Lazy-load routes (Coach, Stats, Journal). Report initial JS gzip size (target < 200 KB).
-- [ ] T3.4 The ONE e2e (the only Phase 3 test). Playwright against `pnpm build && pnpm preview`: load -> create a habit -> go offline -> reload -> check in -> reload -> still persisted.
+- [x] T3.4 The ONE e2e (the only Phase 3 test). Playwright against `pnpm build && pnpm preview`: load -> create a habit -> go offline -> reload -> check in -> reload -> still persisted.
       Verify: `pnpm test:e2e`
-- [ ] T3.5 README: "Deploy to Vercel" (Vite preset, build command, output dir) and "Install on phone". Tick Phase 3 in ROADMAP.md.
+- [x] T3.5 README: "Deploy to Vercel" (Vite preset, build command, output dir) and "Install on phone". Tick Phase 3 in ROADMAP.md.
       Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
-- [ ] T3.6 STOP: tell the human "Phase 3 ready: push, open PR, connect Vercel". Do not start Phase 4.
+- [x] T3.6 STOP: tell the human "Phase 3 ready: push, open PR, connect Vercel". Do not start Phase 4.
