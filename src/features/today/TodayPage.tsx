@@ -1,11 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { habitLogsToIndex } from '@/domain/logs'
 import type { LogIndex } from '@/domain/logs'
 import { isScheduledOn } from '@/domain/scheduling'
 import type { Habit } from '@/domain/schemas'
 import { useHabits, useLogsForDate } from '@/data/hooks'
 import { id } from '@/locales/id'
-import { HabitSheet } from '@/features/habits/HabitSheet'
+// The sheet pulls vaul + react-hook-form + zod; load it only when opened.
+const HabitSheet = lazy(() =>
+  import('@/features/habits/HabitSheet').then((m) => ({ default: m.HabitSheet })),
+)
 import { ProgressCard } from './ProgressCard'
 import { HabitList } from './HabitList'
 import { TodayEmptyState, TodayFab } from './TodayEmptyState'
@@ -88,7 +91,11 @@ export function TodayPage() {
       )}
 
       <TodayFab onClick={openCreate} />
-      <HabitSheet open={sheetOpen} editing={editingHabit} onClose={closeSheet} />
+      {sheetOpen && (
+        <Suspense fallback={null}>
+          <HabitSheet open={sheetOpen} editing={editingHabit} onClose={closeSheet} />
+        </Suspense>
+      )}
     </section>
   )
 }

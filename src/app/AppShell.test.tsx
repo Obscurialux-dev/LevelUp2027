@@ -29,13 +29,16 @@ describe('app shell', () => {
     const { user } = renderApp()
 
     await user.click(screen.getByRole('link', { name: 'Coach' }))
-    expect(screen.getByRole('heading', { name: 'Coach Lari: Nol → Full Marathon' })).toBeVisible()
+    // Coach/Stats/Journal are lazy-loaded; the heading arrives with the chunk.
+    expect(
+      await screen.findByRole('heading', { name: 'Coach Lari: Nol → Full Marathon' }),
+    ).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Statistik' }))
-    expect(screen.getByRole('heading', { name: 'Statistik & Konsistensi' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Statistik & Konsistensi' })).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Jurnal' }))
-    expect(screen.getByRole('heading', { name: 'Catatan & Evaluasi Diri' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Catatan & Evaluasi Diri' })).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Hari Ini' }))
     expect(screen.getByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
