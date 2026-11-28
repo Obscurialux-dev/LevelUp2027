@@ -176,3 +176,7 @@ Test policy slimmed (2026-11-27): tests only for domain logic, import/backup, on
 No component/UI tests, no coverage thresholds or gates; UI work is verified by
 `pnpm typecheck && pnpm lint && pnpm build` and a manual browser check by the human at the end of
 each phase. See the "Test policy (strict)" section in docs/TASKS.md.
+
+| D-38 | Counter habits need partial progress to survive reload; Phase 1 schema had no stored "in-progress" state | `LOG_STATUSES` gains `none` as a stored status: counter increments write `{status:'none', count:n}` rows exactly like the MVP; an absent row still normalizes to `{status:'none', count:0}`. XP/streak treat stored `none` like a missing log | 2 |
+
+| D-39 | No Docker/CLI in the dev sandbox, so migrations/types/tests must run against the remote project | `postgres` (podsager) devDep + `pnpm db:sql` runner; remote access goes through the IPv4 session pooler (`aws-0-<region>.pooler.supabase.com:5432`, user `postgres.<ref>`, session mode keeps SET ROLE working for the RLS tests). Connection credentials live only in gitignored `.env.local` | 4 |

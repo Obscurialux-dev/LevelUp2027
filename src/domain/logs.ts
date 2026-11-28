@@ -27,7 +27,7 @@ export interface HabitLogLike {
   count: number
 }
 
-const LOG_STATUSES = new Set<string>(['done', 'skipped', 'missed'])
+const LOG_STATUSES = new Set<string>(['done', 'skipped', 'missed', 'none'])
 
 export function isLogStatus(value: unknown): value is LogStatus {
   return typeof value === 'string' && LOG_STATUSES.has(value)

@@ -22,23 +22,26 @@ describe('app shell', () => {
   it('redirects the root route to today', async () => {
     renderApp('/')
 
-    expect(await screen.findByRole('heading', { name: 'Bangun momentum hari ini' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
   })
 
   it('navigates between all four primary tabs', async () => {
     const { user } = renderApp()
 
     await user.click(screen.getByRole('link', { name: 'Coach' }))
-    expect(screen.getByRole('heading', { name: 'Coach Lari: Nol → Full Marathon' })).toBeVisible()
+    // Coach/Stats/Journal are lazy-loaded; the heading arrives with the chunk.
+    expect(
+      await screen.findByRole('heading', { name: 'Coach Lari: Nol → Full Marathon' }),
+    ).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Statistik' }))
-    expect(screen.getByRole('heading', { name: 'Statistik & Konsistensi' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Statistik & Konsistensi' })).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Jurnal' }))
-    expect(screen.getByRole('heading', { name: 'Catatan & Evaluasi Diri' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Catatan & Evaluasi Diri' })).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Hari Ini' }))
-    expect(screen.getByRole('heading', { name: 'Bangun momentum hari ini' })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
   })
 
   it('toggles the theme and persists the preference', async () => {
@@ -61,7 +64,7 @@ describe('app shell', () => {
   it('opens settings from the header', async () => {
     const { user } = renderApp()
 
-    await user.click(screen.getByRole('link', { name: 'Pengaturan' }))
+    await user.click(screen.getByRole('link', { name: 'Pengaturan Aplikasi' }))
 
     expect(screen.getByRole('heading', { name: 'Pengaturan & Preferensi' })).toBeVisible()
     expect(screen.getByRole('link', { name: 'Kembali ke Hari Ini' })).toBeVisible()

@@ -158,7 +158,7 @@ describe('exported enums and constants', () => {
     expect(HABIT_TIME_OF_DAY).toEqual(['pagi', 'siang', 'malam'])
     expect(HABIT_COLORS).toEqual(['indigo', 'emerald', 'amber', 'rose', 'purple', 'blue'])
     expect(HABIT_KINDS).toEqual(['custom', 'marathon_run', 'strength_a', 'strength_b'])
-    expect(LOG_STATUSES).toEqual(['done', 'skipped', 'missed'])
+    expect(LOG_STATUSES).toEqual(['done', 'skipped', 'missed', 'none'])
     expect(GATE_IDS).toEqual(['gate1', 'gate2', 'gate3'])
     expect(GATE_STATUSES).toEqual(['passed', 'repeat', 'downgrade'])
     expect(BACKUP_APP_ID).toBe('levelup-2027')

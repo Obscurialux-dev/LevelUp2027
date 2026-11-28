@@ -1,0 +1,11 @@
+{
+  "origins": [
+    {
+      "origin": "http://127.0.0.1:4173",
+      "localStorage": [
+        { "name": "levelup.local-only", "value": "1" },
+        { "name": "levelup.theme", "value": "dark" }
+      ]
+    }
+  ]
+}

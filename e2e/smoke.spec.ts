@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('shell loads, navigates, and toggles theme', async ({ page }) => {
   await page.goto('/today')
 
-  await expect(page.getByRole('heading', { name: 'Bangun momentum hari ini' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tambah Kebiasaan Baru' })).toBeVisible()
   await expect(page).toHaveURL(/\/today$/)
 
   await page.getByRole('link', { name: 'Coach' }).click()

@@ -1,0 +1,27 @@
+name: Supabase DB
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  db:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Boot local Supabase stack
+        run: supabase start
+
+      - name: Apply migrations (fresh)
+        run: supabase db reset
+
+      - name: Run RLS tests (pgTAP)
+        run: supabase test db
+
+      - name: Lint schema (advisors)
+        run: supabase db lint || true

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- LevelUp 2027 mark: level-up arrow on the indigo→purple brand gradient. -->
+  <defs>
+    <linearGradient id="brand" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="0.55" stop-color="#7c3aed"/>
+      <stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="#0B0F19"/>
+  <rect x="24" y="24" width="464" height="464" rx="110" fill="url(#brand)"/>
+  <g fill="#ffffff">
+    <!-- arrow shaft + head: up and to the right -->
+    <path d="M150 372 L150 236 L118 236 C101 236 93 216 105 204 L231 82 C244 70 268 70 281 82 L407 204 C419 216 411 236 394 236 L362 236 L362 300 A24 24 0 0 1 314 300 L314 212 A24 24 0 0 0 297 193 L256 152 L215 193 A24 24 0 0 0 198 212 L198 372 Z"/>
+    <rect x="150" y="396" width="164" height="48" rx="24"/>
+  </g>
+</svg>
