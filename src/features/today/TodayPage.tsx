@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { habitLogsToIndex } from '@/domain/logs'
 import type { LogIndex } from '@/domain/logs'
 import { isScheduledOn } from '@/domain/scheduling'
@@ -46,6 +46,21 @@ export function TodayPage() {
     setSheetOpen(false)
     setEditingHabit(null)
   }
+
+  // Manifest shortcut "Tambah kebiasaan" lands on /today?add=1.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('add') === '1') {
+      openCreate()
+      params.delete('add')
+      const query = params.toString()
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${query ? `?${query}` : ''}`,
+      )
+    }
+  }, [])
 
   return (
     <section className="space-y-4">
