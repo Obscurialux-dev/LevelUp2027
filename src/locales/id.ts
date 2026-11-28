@@ -269,6 +269,20 @@ export const id = {
     resetWarning: 'Semua kebiasaan, log, jurnal, dan gerbang akan dihapus permanen.',
     resetDoneToast: 'Semua data telah dihapus bersih',
   },
+  pwa: {
+    updateToast: 'Versi baru tersedia — Muat ulang',
+    reloadButton: 'Muat ulang',
+    offlineReadyToast: 'Siap dipakai offline',
+    installTitle: 'Instal LevelUp 2027',
+    installSubtitle:
+      'Seperti aplikasi asli: layar penuh, ikon di home screen, tetap jalan offline.',
+    installButton: 'Install aplikasi',
+    iosTitle: 'Tambahkan ke Home Screen (iPhone/iPad)',
+    iosSteps:
+      '1. Buka menu Bagikan (kotak dengan panah naik)\n2. Pilih "Tambahkan ke Home Screen"\n3. Sentuh "Tambah"',
+    iosDismiss: 'Tutup',
+    offlinePill: 'Offline',
+  },
 } as const
 
 export type Locale = typeof id

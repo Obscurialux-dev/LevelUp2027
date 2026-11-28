@@ -50,7 +50,7 @@ export function TodayFab({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label={id.today.fabAria}
-      className="fixed right-5 bottom-20 z-40 flex size-14 items-center justify-center rounded-2xl bg-linear-to-tr from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-600/30 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-95 md:right-[calc(50%-210px)]"
+      className="fixed right-5 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 flex size-14 items-center justify-center rounded-2xl bg-linear-to-tr from-indigo-600 to-purple-600 text-white shadow-xl shadow-indigo-600/30 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 active:scale-95 md:right-[calc(50%-210px)]"
     >
       <Plus aria-hidden="true" className="size-7" />
     </button>

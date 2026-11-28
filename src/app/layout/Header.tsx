@@ -6,6 +6,7 @@ import { useProfile } from '@/data/hooks'
 import { id } from '@/locales/id'
 import { GamificationCard } from '@/features/gamification/GamificationCard'
 import { WeeklyCalendar } from '@/features/today/WeeklyCalendar'
+import { useOnline } from '@/features/pwa/useOnline'
 
 function greetingForHour(hour: number, nickname: string): string {
   const nick = nickname ? `, ${nickname}` : ''
@@ -18,6 +19,7 @@ function greetingForHour(hour: number, nickname: string): string {
 export function Header() {
   const { theme, toggleTheme } = useTheme()
   const profile = useProfile()
+  const online = useOnline()
   const isDark = theme === 'dark'
 
   const greeting = useMemo(
@@ -42,6 +44,15 @@ export function Header() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {!online && (
+              <span
+                className="flex items-center gap-1.5 rounded-xl border border-amber-500/25 bg-amber-500/10 px-2.5 py-2 text-[10px] font-bold text-amber-700 dark:text-amber-400"
+                title={id.pwa.offlinePill}
+              >
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-amber-500" />
+                {id.pwa.offlinePill}
+              </span>
+            )}
             <span
               className="flex items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-2 text-[10px] font-bold text-emerald-700 dark:text-emerald-400"
               title={id.header.storageBadgeTitle}
