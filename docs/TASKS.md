@@ -7,7 +7,7 @@ Before starting a phase, make sure the previous phase branch is merged or branch
 ## Test policy (strict)
 
 - Existing tests (legacy, schemas, marathon, stats, repositories, date, streak, xp, logs, scheduling) stay as they are. Do not delete or expand them.
-- Only TWO new tests are allowed in the whole queue: T1.6 (backup round-trip) and T3.4 (one offline e2e). Nothing else.
+- Only these new tests are allowed: T1.6, T3.4, and T5.2 (ONE file, sync.test.ts).
 - NO component/UI tests, NO coverage thresholds or coverage gates, NO new test files in other tasks.
 - UI tasks are verified by typecheck + lint + build. The human checks the UI in the browser at the end of each phase.
 
@@ -79,3 +79,44 @@ Verify (tasks touching domain/data): `pnpm typecheck && pnpm lint && pnpm test &
 - [x] T3.5 README: "Deploy to Vercel" (Vite preset, build command, output dir) and "Install on phone". Tick Phase 3 in ROADMAP.md.
       Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
 - [x] T3.6 STOP: tell the human "Phase 3 ready: push, open PR, connect Vercel". Do not start Phase 4.
+
+## PHASE 5 — single-user login + full two-way sync (branch phase-5-sync, from main)
+
+Context: one user (the owner), one Supabase project, accounts are created manually in the dashboard, sign-ups are disabled.
+Local Dexie stays the UI source of truth; Supabase is a synced replica. The app must keep working fully offline and in "Mulai tanpa akun" local-only mode.
+Hard rules for this phase: never connect to the remote database, never ask for or write passwords/connection strings; schema changes = new migration files only
+(the human applies them with `npx supabase db push`). Never edit applied migrations.
+Verify (default): `pnpm typecheck && pnpm lint && pnpm test && pnpm build`
+
+- [ ] T5.0 Preflight + field map. (a) If the `habit_logs` status enum lacks `none`, add a NEW migration (`alter type ... add value 'none'`) and tell the human to run `npx supabase db push`
+      and `npx supabase gen types typescript --project-id <ref> > src/types/database.types.ts`; do not regenerate types yourself. (b) Write `docs/SYNC_MAP.md`: for each synced table
+      (profiles/settings, habits, habit_logs, journal_entries, gate_results) map Dexie fields <-> Postgres columns (camelCase <-> snake_case, types, nullability, unique keys),
+      and list every mismatch (fields that exist on one side only). Fix mismatches with new migrations or client-side mapping, whichever is smaller. No code beyond that.
+- [ ] T5.1 Login simplification. Replace the auth UI with a single email + password sign-in form (supabase.auth.signInWithPassword). Remove Google OAuth, OTP and sign-up UI.
+      Keep "Mulai tanpa akun". Session persists (supabase-js default). Settings account section: signed-in email, "Keluar", and keep the account-deletion entry hidden/removed (single user).
+      Map auth errors to friendly Indonesian messages in `src/locales/id.ts`. Pin `connect-src` in vercel.json to `'self' https://<project-ref>.supabase.co`
+      (take the ref from VITE_SUPABASE_URL in .env.example/.env.local names only; do not print values).
+- [ ] T5.2 Sync core (pure) + the ONE test file. In `src/lib/sync/`: `mapping.ts` (Dexie record <-> Supabase row per table), `merge.ts` (last-write-wins by `updatedAt`; tie -> remote wins;
+      soft delete is just a newer record with deletedAt), `outboxCoalesce.ts` (collapse multiple pending ops for one record into the latest). No React/Dexie/Supabase imports in these.
+      Create `src/lib/sync/sync.test.ts` with three small groups only: LWW merge (newer local, newer remote, tie, delete vs edit), mapping round-trip (record -> row -> record identical,
+      incl. a log with status 'none'), outbox coalescing. No other tests.
+- [ ] T5.3 Outbox wiring. Every repository write in `src/data` enqueues an outbox op ({id, table, recordId, op, payload, createdAt, attempts, lastError}) in the SAME Dexie transaction
+      as the write, using outboxCoalesce. Import/replace/reset flows must enqueue correctly too (a replace/reset = deletes of old records + upserts of new). No UI changes.
+- [ ] T5.4 Push engine (upload). `src/lib/sync/push.ts`: take pending ops, batch per table in FK-safe order (habits before habit_logs), upsert by id with `onConflict`, soft deletes as updates,
+      remove from outbox on success; failures increment attempts with exponential backoff + jitter; classify errors: network -> retry later, auth expired -> pause and set status "needs-login",
+      4xx validation -> quarantine the op (keep it in the outbox with lastError, don't retry forever). Requires a signed-in session; otherwise no-op.
+- [ ] T5.5 Pull engine (download). `src/lib/sync/pull.ts`: per table fetch rows with `updated_at > lastPulledAt - small overlap`, in pages; merge into Dexie via merge.ts; apply soft deletes;
+      never overwrite a local record that has a newer pending outbox op; store lastPulledAt per table in a Dexie meta table. Initial pull with no lastPulledAt fetches everything.
+- [ ] T5.6 Engine runner + status UI. `src/lib/sync/engine.ts`: single-flight (navigator.locks when available, else an in-memory flag), run pull then push (or push then pull, keep it consistent and documented);
+      triggers: after each mutation (debounced ~1s), on `online`, on `visibilitychange` -> visible, on app start, every 5 minutes while visible. Never block the UI; never lose outbox items.
+      Zustand status store: offline / syncing / synced / error / needs-login. Replace the static "Tersimpan lokal" header badge with the real status (tap on error = retry).
+      Settings: "Terakhir sinkron: <waktu>" and a manual "Sinkronkan sekarang" button. Local-only users keep seeing "Tersimpan lokal" and the engine stays off.
+- [ ] T5.7 First sign-in adoption + sign-out. On first successful sign-in on a device: automatically download a backup JSON of local data first (use exportAll), then
+      (a) cloud empty + local has data -> upload everything; (b) cloud has data + local empty -> download everything; (c) both have data -> merge by id with LWW, show a short summary
+      ("X lokal, Y dari akun, Z digabung") before applying. Sign-out keeps the local copy, detaches sync (engine off, outbox kept), and signing in again resumes.
+      Signing in as a DIFFERENT account than the one the local data was synced with must ask: "Simpan terpisah / Hapus data lokal" (default: no silent overwrite).
+- [ ] T5.8 Docs + manual QA. Update docs/ARCHITECTURE.md: sync sequence (mermaid), conflict policy and known limits (clock skew between devices, large first sync), retry/backoff table, how to debug.
+      Write `docs/SYNC_QA.md`, a manual checklist for the human with TWO devices (phone + laptop): create/edit/delete on each, offline edits then reconnect, same day logged on both,
+      sign out/in, adoption cases (a)(b)(c), import MVP JSON then sync. Tick Phase 5 in ROADMAP.md.
+      Verify: `pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm test:e2e`
+- [ ] T5.9 STOP: tell the human "Phase 5 ready: apply any pending migration, run SYNC_QA.md, push, PR". Do not start Phase 6.
