@@ -227,12 +227,6 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
--- Make the guard-vs-stamp order explicit (guard must see the client stamp).
-alter trigger habits_ignore_stale on public.habits
-  precedes habits_set_updated_at;
-alter trigger habit_logs_ignore_stale on public.habit_logs
-  precedes habit_logs_set_updated_at;
-alter trigger journal_entries_ignore_stale on public.journal_entries
-  precedes journal_entries_set_updated_at;
-alter trigger gate_results_ignore_stale on public.gate_results
-  precedes gate_results_set_updated_at;
+-- Firing order note: PostgreSQL runs same-event triggers in NAME order, so
+-- *_ignore_stale (guard) always sees the client stamped updated_at before
+-- *_set_updated_at overwrites it — the names are chosen to sort that way.

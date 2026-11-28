@@ -52,6 +52,7 @@ export default tseslint.config(
     files: [
       'src/**/*.test.{ts,tsx}',
       'src/test/**/*.{ts,tsx}',
+      'scripts/**/*.mjs',
       'e2e/**/*.ts',
       '*.config.{js,mjs,ts}',
       'eslint.config.js',
